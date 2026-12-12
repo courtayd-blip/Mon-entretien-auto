@@ -1,0 +1,11 @@
+{
+  "name": "Mon Entretien Auto",
+  "short_name": "Entretien Auto",
+  "description": "Carnet d'entretien et de suivi de mes véhicules",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#071827",
+  "theme_color": "#071827",
+  "icons": []
+}

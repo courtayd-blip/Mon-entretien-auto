@@ -216,6 +216,71 @@ body{background:radial-gradient(ellipse at 50% -15%,#263d4a 0%,#101a23 38%,#080d
  .bottom-nav{padding-left:4px;padding-right:4px}
 }
 
+
+/* Maquette 1 — disposition fidèle et finition métal premium */
+:root{--turq:#12c9ee;--turq2:#6ceaff}
+body{background:radial-gradient(ellipse at 48% -15%,#314452 0%,#101923 42%,#03070c 100%);font-family:Arial,system-ui,sans-serif}
+.apphead{padding:18px 18px 12px;border-bottom:1px solid #08bde8;box-shadow:0 7px 22px #0008}
+.brand h1{font-size:clamp(20px,4vw,25px);font-style:italic;font-weight:800}
+.brand p{font-size:12px;letter-spacing:.3px}
+main{padding-top:12px}
+.hero-metal{grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);min-height:220px;border-radius:20px;margin:5px 0 13px}
+.hero-photo{min-height:220px}
+.hero-info{padding:16px 14px}
+.hero-info h2{font-size:clamp(24px,5vw,36px)}
+.hero-info>p{font-size:15px}
+.hero-metric{gap:8px;margin:8px 0}
+.hero-metric>span{font-size:22px}
+.hero-metric small{font-size:10px}
+.hero-metric strong{font-size:16px}
+.dashboard-pair{grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px}
+.feature-card{display:flex;flex-direction:row;align-items:flex-start;gap:9px;padding:13px 10px;min-height:164px;border-radius:19px;background:linear-gradient(145deg,#46545f,#1c2731 58%,#0b121a);border:1px solid #71818d;box-shadow:inset 0 1px 2px #ffffff30,0 7px 18px #0009}
+.feature-icon{width:43px;height:43px;flex:0 0 43px;font-size:25px}
+.feature-content{display:flex;flex-direction:column;align-items:flex-start;min-width:0;flex:1}
+.feature-content small{font-size:9px;letter-spacing:.55px}
+.feature-content strong{font-size:clamp(17px,4vw,23px);line-height:1.15;margin:8px 0 5px}
+.feature-content .cyan{font-size:clamp(27px,6vw,36px)}
+.feature-content p{font-size:11px;line-height:1.3;margin:0 0 9px}
+.feature-link{margin-top:auto;width:100%;font-size:10px;padding:8px 9px;border-radius:22px}
+.card.recent-metal{border-radius:19px}
+.recent-metal .cardhead{padding:13px 14px}
+.recent-metal .cardhead h2{font-size:16px}
+.recent-metal .record{padding:10px 10px;margin:0 8px}
+.recent-metal .record h3{font-size:14px}
+.recent-metal .record p{font-size:11px}
+.bottom-nav{grid-template-columns:repeat(6,1fr)}
+.navitem{font-size:9px;padding:6px 1px}
+.navitem span{font-size:22px}
+@media(max-width:650px){
+ .hero-metal{grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr);min-height:185px;border-radius:17px}
+ .hero-photo{min-height:185px}
+ .hero-photo .caricon{padding:5px}
+ .hero-info{padding:10px 8px}
+ .hero-info h2{font-size:clamp(19px,5.5vw,25px)}
+ .hero-info>p{font-size:12px;margin:3px 0 7px}
+ .eyebrow{font-size:7px;letter-spacing:.55px}
+ .hero-rule{margin:6px 0}
+ .hero-metric{gap:4px;margin:6px 0}
+ .hero-metric>span{font-size:16px}
+ .hero-metric small{font-size:8px}
+ .hero-metric strong{font-size:clamp(11px,3.3vw,14px)}
+ .dashboard-pair{grid-template-columns:1fr 1fr;gap:8px}
+ .feature-card{display:flex;flex-direction:row;gap:6px;padding:10px 7px;min-height:166px;border-radius:16px}
+ .feature-icon{width:35px;height:35px;flex-basis:35px;font-size:21px}
+ .feature-content small{font-size:7px;letter-spacing:.35px}
+ .feature-content strong{font-size:clamp(14px,4vw,18px);margin:7px 0 4px}
+ .feature-content .cyan{font-size:clamp(23px,6.3vw,29px)}
+ .feature-content p{font-size:10px;line-height:1.2;margin-bottom:7px}
+ .feature-link{font-size:9px;padding:7px 5px}
+ .recent-metal .cardhead{padding:11px 10px}
+ .recent-metal .cardhead h2{font-size:14px}
+ .recent-metal .record{padding:9px 5px;margin:0 5px}
+ .photo-thumb{width:56px;height:54px}
+ .bottom-nav{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .navitem{font-size:8px;gap:2px}
+ .navitem span{font-size:20px}
+}
+
 </style>
 </head>
 <body>
@@ -240,39 +305,15 @@ body{background:radial-gradient(ellipse at 50% -15%,#263d4a 0%,#101a23 38%,#080d
 <div class="field"><label>Garage / fournisseur</label><input id="rGarage" placeholder="Facultatif"></div>
 <div class="field full"><label>Notes</label><textarea id="rNotes" rows="3" placeholder="Référence des pièces, détails…"></textarea></div><div class="field full"><label>Photos de l’intervention et factures</label><div class="photo-actions"><label class="photo-label">📷 Ajouter des photos<input id="rPhotos" type="file" accept="image/*" multiple></label><span class="photo-note">Jusqu’à 3 photos par intervention. Les images sont réduites pour économiser de la place.</span></div><div id="rPhotosPreview" class="photo-grid"></div></div></div><div class="formactions"><button type="submit" id="saveRecordBtn">Enregistrer</button><button type="button" class="secondary" id="cancelRecord">Annuler</button></div></form></div></section>
 <section id="reminders" class="hidden"><div class="card"><div class="cardhead"><h2>Mes rappels d'entretien</h2></div><form id="reminderForm"><div class="grid2"><div class="field"><label>Rappel *</label><input id="remTitle" required placeholder="Ex. Prochaine vidange"></div><div class="field"><label>Date prévue</label><input id="remDate" type="date"></div><div class="field"><label>À quel kilométrage ?</label><input id="remKm" type="number" min="0" placeholder="Ex. 160000"></div></div><button type="submit">Ajouter le rappel</button></form><div id="reminderList" style="margin-top:15px"></div></div></section>
-<section id="backup" class="hidden"><div class="card"><div class="cardhead"><h2>Sauvegarde automatique</h2><span class="status"><i class="dot" id="syncDot"></i><span id="syncText">Données sur cet appareil</span></span></div><p class="muted" style="font-size:13px;line-height:1.6">Connecte-toi avec le même compte que tes autres applications. Tes véhicules, interventions et rappels seront sauvegardés automatiquement dans ton espace cloud privé.</p><div id="authArea"><form id="authForm"><div class="field"><label>Adresse e-mail</label><input id="email" type="email" autocomplete="email" required></div><div class="field"><label>Mot de passe</label><input id="password" type="password" autocomplete="current-password" required></div><div class="formactions"><button type="submit">Se connecter</button><button type="button" class="secondary" id="signupBtn">Créer un compte</button></div></form></div><div id="signedArea" class="hidden"><p id="signedEmail" class="muted"></p><div class="formactions"><button class="secondary" id="syncNow">Sauvegarder maintenant</button><button class="ghost" id="logoutBtn">Déconnexion</button></div></div><div class="notice">La sauvegarde locale reste active même sans connexion. La sauvegarde cloud sera activée après la création de la table dédiée dans Supabase.</div></div>
-<div class="card"><div class="cardhead"><h2>Sauvegarde manuelle</h2></div><p class="muted" style="font-size:13px">Tu peux aussi exporter une copie de tes données ou importer une sauvegarde précédente.</p><div class="formactions"><button class="secondary" id="exportBtn">Exporter mes données</button><label class="ghost" style="display:inline-flex;align-items:center;padding:10px 13px;border:1px solid var(--line);border-radius:12px;color:var(--turq2);cursor:pointer">Importer une sauvegarde<input id="importFile" type="file" accept="application/json" hidden></label></div></div></section>
-<nav class="bottom-nav"><button class="navitem active" data-tab="overview"><span>⌂</span>Accueil</button><button class="navitem" data-tab="vehicles"><span>🚘</span>Mes véhicules</button><button class="navitem" data-tab="history"><span>🔧</span>Interventions</button><button class="navitem" data-tab="expenses"><span>▤</span>Dépenses</button><button class="navitem" data-tab="reminders"><span>♧</span>Rappels</button></nav><div class="footer">Mon Entretien Auto · Tes données restent les tiennes</div>
+<section id="backup" class="hidden"><div class="card"><div class="cardhead"><h2>Sauvegarde de vos données</h2></div><p class="muted" style="font-size:13px;line-height:1.6">Vos données sont enregistrées sur cet appareil. Pense à exporter régulièrement une copie de sécurité.</p><div class="formactions"><button class="secondary" id="exportBtn">Exporter mes données</button><label class="ghost" style="display:inline-flex;align-items:center;padding:10px 13px;border:1px solid var(--line);border-radius:12px;color:var(--turq2);cursor:pointer">Importer une sauvegarde<input id="importFile" type="file" accept="application/json" hidden></label></div></div></section>
+<nav class="bottom-nav"><button class="navitem active" data-tab="overview"><span>⌂</span>Accueil</button><button class="navitem" data-tab="vehicles"><span>🚘</span>Mes véhicules</button><button class="navitem" data-tab="history"><span>🔧</span>Interventions</button><button class="navitem" data-tab="expenses"><span>▤</span>Dépenses</button><button class="navitem" data-tab="reminders"><span>♧</span>Rappels</button><button class="navitem" data-tab="backup"><span>☰</span>Plus</button></nav><div class="footer">Mon Entretien Auto · Tes données restent les tiennes</div>
 </main>
 <script type="module">
-const SUPABASE_URL='https://wimxwebgokzqmnsdukkm.supabase.co';
-const SUPABASE_KEY='sb_publishable__OBYbGkI-M5tjjjZ8zP6fA_IYORHKmV';
-let supabase;
-try {
-  const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-  supabase = createClient(SUPABASE_URL,SUPABASE_KEY);
-} catch (err) {
-  console.warn('Service cloud indisponible : les fonctions locales restent actives.', err);
-  const unavailable = new Error('Connexion au service cloud indisponible.');
-  supabase = {
-    auth: {
-      getSession: async () => ({ data: { session: null } }),
-      onAuthStateChange: () => ({ data: { subscription: { unsubscribe(){} } } }),
-      signInWithPassword: async () => ({ error: unavailable }),
-      signUp: async () => ({ error: unavailable }),
-      signOut: async () => ({ error: unavailable })
-    },
-    from: () => ({
-      upsert: async () => ({ error: unavailable }),
-      select: () => ({ eq: () => ({ maybeSingle: async () => ({ error: unavailable }) }) })
-    })
-  };
-}
 const STORE='monEntretienAuto_v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>Number(n||0).toLocaleString('fr-FR',{minimumFractionDigits:0,maximumFractionDigits:2})+' €';
-let data=loadData(),currentId=data.vehicles[0]?.id||null,user=null,saveTimer=null,editingPhotos=[];
+let data=loadData(),currentId=data.vehicles[0]?.id||null,editingPhotos=[];
 function loadData(){
  try{
   const d=JSON.parse(localStorage.getItem(STORE));
@@ -288,17 +329,11 @@ function loadData(){
  }catch(e){console.warn('Lecture des données locales impossible',e)}
  return {vehicles:[{id:crypto.randomUUID(),make:'Citroën',model:'DS4',year:'2012',engine:'2.0 HDi',plate:'',notes:'',records:[{id:crypto.randomUUID(),title:'Pneus',date:'',price:'',km:'',garage:'',notes:'Intervention déjà effectuée — compléter le prix et le kilométrage si souhaité.'}],reminders:[]}]};
 }
-function persist(){try{localStorage.setItem(STORE,JSON.stringify(data))}catch(e){alert('Le stockage de cet appareil est plein. Retire quelques photos puis réessaie.');return}scheduleCloudSave();render()}
+function persist(){try{localStorage.setItem(STORE,JSON.stringify(data))}catch(e){alert('Le stockage de cet appareil est plein. Retire quelques photos puis réessaie.');return}render()}
 async function compressPhoto(file){if(!file.type.startsWith('image/'))throw Error('Choisis un fichier image.');const img=await createImageBitmap(file);const max=1400,scale=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);img.close();return {name:file.name,data:c.toDataURL('image/jpeg',.72)}}
 function showPhotoPreview(){const box=document.getElementById('rPhotosPreview');box.innerHTML=editingPhotos.map((p,i)=>'<div style="position:relative"><img class="photo-thumb" src="'+p.data+'" alt="Photo intervention" data-photo="'+i+'"><button type="button" class="danger" data-removephoto="'+i+'" style="position:absolute;right:2px;top:2px;padding:2px 7px">×</button></div>').join('')}
 function openPhoto(data){const w=window.open();if(w){w.document.write('<title>Photo</title><img src="'+data+'" style="max-width:100%;height:auto">');w.document.close()}}
 function vehicle(){return data.vehicles.find(v=>v.id===currentId)||data.vehicles[0]}
-function scheduleCloudSave(){if(!user)return;clearTimeout(saveTimer);saveTimer=setTimeout(()=>cloudSave(),1200)}
-function setSync(t,kind=''){document.getElementById('syncText').textContent=t;document.getElementById('syncDot').className='dot '+kind}
-async function cloudSave(){if(!user)return;setSync('Sauvegarde en cours…');const {error}=await supabase.from('vehicle_backups').upsert({user_id:user.id,backup_data:data,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error){setSync('Sauvegarde cloud à configurer','bad');console.error(error)}else setSync('Sauvegarde cloud à jour','ok')}
-async function loadCloud(){if(!user)return;setSync('Vérification du cloud…');const {data:row,error}=await supabase.from('vehicle_backups').select('backup_data').eq('user_id',user.id).maybeSingle();if(error){setSync('Table cloud à configurer','bad');return}if(row?.backup_data){if(confirm('Une sauvegarde cloud existe. Veux-tu la restaurer sur cet appareil ?\n\nOK = restaurer la sauvegarde cloud\nAnnuler = conserver les données de cet appareil et les envoyer dans le cloud.')){data=row.backup_data;currentId=data.vehicles?.[0]?.id||null;localStorage.setItem(STORE,JSON.stringify(data));render()}await cloudSave()}else await cloudSave()}
-async function authRefresh(){const {data:s}=await supabase.auth.getSession();user=s.session?.user||null;document.getElementById('authArea').classList.toggle('hidden',!!user);document.getElementById('signedArea').classList.toggle('hidden',!user);if(user){document.getElementById('signedEmail').textContent='Connecté : '+user.email;await loadCloud()}else setSync('Données sur cet appareil')}
-supabase.auth.onAuthStateChange((_e,s)=>{user=s?.user||null;document.getElementById('authArea').classList.toggle('hidden',!!user);document.getElementById('signedArea').classList.toggle('hidden',!user);if(user){document.getElementById('signedEmail').textContent='Connecté : '+user.email;setTimeout(loadCloud,0)}else setSync('Données sur cet appareil')});
 function render(){const v=vehicle();const sel=document.getElementById('vehicleSelect');sel.innerHTML=data.vehicles.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.make+' '+x.model)+'</option>').join('');if(v){sel.value=v.id;document.getElementById('heroName').textContent=v.make+' '+v.model;document.querySelector('.caricon').innerHTML=v.photo?'<img class="vehicle-photo" src="'+v.photo+'" alt="Photo du véhicule">':'🚘';document.querySelector('.hero-photo').classList.toggle('has-photo',!!v.photo);document.getElementById('heroDetails').textContent=[v.engine,v.year].filter(Boolean).join(' · ')||'Informations du véhicule';document.getElementById('heroEngine').textContent=v.engine||'À renseigner';const heroKms=v.records.map(r=>Number(r.km)).filter(n=>n>0);document.getElementById('heroKm').textContent=heroKms.length?Math.max(...heroKms).toLocaleString('fr-FR')+' km':'À renseigner';document.getElementById('vehicleChips').innerHTML=[v.plate?'Immatriculation : '+v.plate:'',v.notes].filter(Boolean).map(x=>'<span class="chip">'+esc(x)+'</span>').join('');const records=[...v.records].sort((a,b)=>(b.date||'').localeCompare(a.date||''));document.getElementById('statCount').textContent=v.records.length;const totalCost=v.records.reduce((s,r)=>s+Number(r.price||0),0);document.getElementById('statCost').textContent=money(totalCost);document.getElementById('overviewCost').textContent=money(totalCost);document.getElementById('expenseTotal').textContent=money(totalCost);document.getElementById('expenseList').innerHTML=[...v.records].filter(r=>Number(r.price||0)>0).sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(recordHtml).join('')||'<div class="empty">Aucune dépense enregistrée.</div>';const kms=v.records.map(r=>Number(r.km)).filter(n=>n>0);document.getElementById('statKm').textContent=kms.length?Math.max(...kms).toLocaleString('fr-FR')+' km':'—';const upcoming=[...v.reminders].sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'))[0];document.getElementById('nextReminderTitle').textContent=upcoming?.title||'Aucun rappel';document.getElementById('nextReminderDetail').textContent=upcoming?(upcoming.date?new Date(upcoming.date+'T12:00:00').toLocaleDateString('fr-FR'):'Date à définir')+(upcoming.km?' · '+Number(upcoming.km).toLocaleString('fr-FR')+' km':''):'Programme ton prochain entretien';document.getElementById('recentList').innerHTML=records.length?records.slice(0,3).map(recordHtml).join(''):'<div class="empty">Aucune intervention pour le moment.</div>';document.getElementById('historyList').innerHTML=records.length?records.map(recordHtml).join(''):'<div class="empty">Ton historique apparaîtra ici.</div>';document.getElementById('reminderList').innerHTML=v.reminders.length?[...v.reminders].sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')).map((r,i)=>'<div class="reminder"><div style="display:flex;justify-content:space-between;gap:10px"><strong>'+esc(r.title)+'</strong><button class="danger" style="padding:5px 9px" data-delrem="'+esc(r.id)+'">Supprimer</button></div><p>'+(r.date?'Date : '+new Date(r.date+'T12:00:00').toLocaleDateString('fr-FR'):'Date non définie')+(r.km?' · '+Number(r.km).toLocaleString('fr-FR')+' km':'')+'</p></div>').join(''):'<div class="empty">Aucun rappel programmé.</div>';}else{document.getElementById('heroName').textContent='Aucun véhicule';document.getElementById('heroDetails').textContent='Ajoute ton premier véhicule';}}
 function recordHtml(r){return '<div class="record"><div><h3>'+esc(r.title)+'</h3><p>'+ (r.date?new Date(r.date+'T12:00:00').toLocaleDateString('fr-FR'):'Date inconnue')+(r.km?' · '+Number(r.km).toLocaleString('fr-FR')+' km':'')+(r.garage?' · '+esc(r.garage):'')+'</p>'+(r.notes?'<p>'+esc(r.notes)+'</p>':'')+(r.photos?.length?'<div class="photo-grid">'+r.photos.map((p,i)=>'<img class="photo-thumb" src="'+p.data+'" alt="Photo facture" data-viewrecordphoto="'+esc(r.id)+'" data-index="'+i+'">').join('')+'</div>':'')+'<div class="formactions"><button class="ghost" style="padding:6px 9px;font-size:12px" data-edit="'+esc(r.id)+'">Modifier</button><button class="danger" style="padding:6px 9px;font-size:12px" data-del="'+esc(r.id)+'">Supprimer</button></div></div><div class="price">'+(r.price!==''?money(r.price):'—')+'</div></div>'}
 function showTab(name){document.querySelectorAll('section[id]').forEach(s=>s.classList.toggle('hidden',s.id!==name));document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));}
@@ -340,12 +375,9 @@ document.getElementById('recordForm').addEventListener('submit',e=>{
 });
 document.addEventListener('click',e=>{const thumb=e.target.closest('[data-photo]');if(thumb){const p=editingPhotos[Number(thumb.dataset.photo)];if(p)openPhoto(p.data)}const rmphoto=e.target.closest('[data-removephoto]');if(rmphoto){editingPhotos.splice(Number(rmphoto.dataset.removephoto),1);showPhotoPreview()}const view=e.target.closest('[data-viewrecordphoto]');if(view){const rr=vehicle().records.find(x=>x.id===view.dataset.viewrecordphoto);if(rr?.photos?.[Number(view.dataset.index)])openPhoto(rr.photos[Number(view.dataset.index)].data)}const edit=e.target.closest('[data-edit]');if(edit){const r=vehicle().records.find(x=>x.id===edit.dataset.edit);if(!r)return;document.getElementById('recordId').value=r.id;document.getElementById('rTitle').value=r.title;document.getElementById('rDate').value=r.date||'';document.getElementById('rPrice').value=r.price;document.getElementById('rKm').value=r.km;document.getElementById('rGarage').value=r.garage;document.getElementById('rNotes').value=r.notes;editingPhotos=Array.isArray(r.photos)?[...r.photos]:[];showPhotoPreview();document.getElementById('formTitle').textContent='Modifier l’intervention';showTab('add')}const del=e.target.closest('[data-del]');if(del&&confirm('Supprimer cette intervention ?')){const v=vehicle();v.records=v.records.filter(r=>r.id!==del.dataset.del);persist()}const dr=e.target.closest('[data-delrem]');if(dr&&confirm('Supprimer ce rappel ?')){const v=vehicle();v.reminders=v.reminders.filter(r=>r.id!==dr.dataset.delrem);persist()}});
 document.getElementById('reminderForm').onsubmit=e=>{e.preventDefault();const v=vehicle();v.reminders.push({id:crypto.randomUUID(),title:document.getElementById('remTitle').value.trim(),date:document.getElementById('remDate').value,km:document.getElementById('remKm').value});e.target.reset();persist()};
-document.getElementById('authForm').onsubmit=async e=>{e.preventDefault();const email=document.getElementById('email').value,password=document.getElementById('password').value;setSync('Connexion…');const {error}=await supabase.auth.signInWithPassword({email,password});if(error){alert('Connexion impossible : '+error.message);setSync('Données sur cet appareil')}else await authRefresh()};
-document.getElementById('signupBtn').onclick=async()=>{const email=document.getElementById('email').value,password=document.getElementById('password').value;if(!email||!password){alert('Saisis ton e-mail et ton mot de passe.');return}const {error}=await supabase.auth.signUp({email,password});if(error)alert('Création impossible : '+error.message);else alert('Inscription envoyée. Si une confirmation e-mail est demandée, valide-la puis connecte-toi.')};
-document.getElementById('logoutBtn').onclick=async()=>{await supabase.auth.signOut();await authRefresh()};document.getElementById('syncNow').onclick=cloudSave;
 document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mon-entretien-auto-sauvegarde.json';a.click();URL.revokeObjectURL(a.href)};
 document.getElementById('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.vehicles))throw Error('format');if(confirm('Remplacer les données de cet appareil par cette sauvegarde ?')){data=d;currentId=data.vehicles[0]?.id||null;persist()}}catch(err){alert('Fichier de sauvegarde invalide.')}e.target.value=''};
-document.getElementById('rDate').value=today();render();authRefresh();
+document.getElementById('rDate').value=today();render();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=12',{updateViaCache:'none'}).then(reg=>reg.update()).catch(console.error));}</script>
 </body></html>

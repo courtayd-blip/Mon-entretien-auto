@@ -155,10 +155,29 @@ main{max-width:1000px;padding:15px 14px 24px}
 <nav class="bottom-nav"><button class="navitem active" data-tab="overview"><span>⌂</span>Accueil</button><button class="navitem" data-tab="vehicles"><span>🚘</span>Mes véhicules</button><button class="navitem" data-tab="history"><span>🔧</span>Interventions</button><button class="navitem" data-tab="expenses"><span>▤</span>Dépenses</button><button class="navitem" data-tab="reminders"><span>♧</span>Rappels</button></nav><div class="footer">Mon Entretien Auto · Tes données restent les tiennes</div>
 </main>
 <script type="module">
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const SUPABASE_URL='https://wimxwebgokzqmnsdukkm.supabase.co';
 const SUPABASE_KEY='sb_publishable__OBYbGkI-M5tjjjZ8zP6fA_IYORHKmV';
-const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
+let supabase;
+try {
+  const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+  supabase = createClient(SUPABASE_URL,SUPABASE_KEY);
+} catch (err) {
+  console.warn('Service cloud indisponible : les fonctions locales restent actives.', err);
+  const unavailable = new Error('Connexion au service cloud indisponible.');
+  supabase = {
+    auth: {
+      getSession: async () => ({ data: { session: null } }),
+      onAuthStateChange: () => ({ data: { subscription: { unsubscribe(){} } } }),
+      signInWithPassword: async () => ({ error: unavailable }),
+      signUp: async () => ({ error: unavailable }),
+      signOut: async () => ({ error: unavailable })
+    },
+    from: () => ({
+      upsert: async () => ({ error: unavailable }),
+      select: () => ({ eq: () => ({ maybeSingle: async () => ({ error: unavailable }) }) })
+    })
+  };
+}
 const STORE='monEntretienAuto_v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

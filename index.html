@@ -217,5 +217,5 @@ document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stri
 document.getElementById('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.vehicles))throw Error('format');if(confirm('Remplacer les données de cet appareil par cette sauvegarde ?')){data=d;currentId=data.vehicles[0]?.id||null;persist()}}catch(err){alert('Fichier de sauvegarde invalide.')}e.target.value=''};
 document.getElementById('rDate').value=today();render();authRefresh();
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=5',{updateViaCache:'none'}).then(reg=>reg.update()).catch(console.error));}</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=6',{updateViaCache:'none'}).then(reg=>reg.update()).catch(console.error));}</script>
 </body></html>

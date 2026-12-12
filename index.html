@@ -51,7 +51,7 @@ const today=()=>new Date().toLocaleDateString('en-CA');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>Number(n||0).toLocaleString('fr-FR',{minimumFractionDigits:0,maximumFractionDigits:2})+' €';
 let data=loadData(),currentId=data.vehicles[0]?.id||null,user=null,saveTimer=null;
-function loadData(){try{const d=JSON.parse(localStorage.getItem(STORE));if(d&&Array.isArray(d.vehicles))return d}catch(e){}return {vehicles:[{id:crypto.randomUUID(),make:'Citroën',model:'DS4',year:'2012',engine:'2.0 HDi',plate:'',notes:'',records:[{id:crypto.randomUUID(),title:'Pneus',date:today(),price:'',km:'',garage:'',notes:'Intervention déjà effectuée — compléter le prix et le kilométrage si souhaité.'}],reminders:[]}]};}
+function loadData(){try{const d=JSON.parse(localStorage.getItem(STORE));if(d&&Array.isArray(d.vehicles))return d}catch(e){}return {vehicles:[{id:crypto.randomUUID(),make:'Citroën',model:'DS4',year:'2012',engine:'2.0 HDi',plate:'',notes:'',records:[{id:crypto.randomUUID(),title:'Pneus',date:'',price:'',km:'',garage:'',notes:'Intervention déjà effectuée — compléter le prix et le kilométrage si souhaité.'}],reminders:[]}]};}
 function persist(){localStorage.setItem(STORE,JSON.stringify(data));scheduleCloudSave();render();}
 function vehicle(){return data.vehicles.find(v=>v.id===currentId)||data.vehicles[0]}
 function scheduleCloudSave(){if(!user)return;clearTimeout(saveTimer);saveTimer=setTimeout(()=>cloudSave(),1200)}

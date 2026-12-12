@@ -221,7 +221,33 @@ document.getElementById('cancelRecord').onclick=()=>{resetRecord();showTab('hist
 document.getElementById('rPhotos').onchange=async e=>{const files=[...e.target.files];try{for(const f of files){if(editingPhotos.length>=3){alert('Maximum 3 photos par intervention.');break}editingPhotos.push(await compressPhoto(f))}showPhotoPreview()}catch(err){alert('Impossible de lire cette image : '+err.message)}e.target.value=''};
 document.getElementById('vehiclePhotoInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const p=await compressPhoto(f);vehicle().photo=p.data;persist()}catch(err){alert('Impossible de lire cette image : '+err.message)}e.target.value=''};
 document.getElementById('removeVehiclePhoto').onclick=()=>{if(vehicle()?.photo&&confirm('Retirer la photo de ce véhicule ?')){delete vehicle().photo;persist()}};
-document.getElementById('recordForm').addEventListener('submit',e=>{e.preventDefault();try{const v=vehicle();if(!v){alert('Sélectionne d’abord un véhicule.');return}const title=document.getElementById('rTitle').value.trim();const date=document.getElementById('rDate').value;if(!title){alert('Renseigne le nom de l’intervention.');document.getElementById('rTitle').focus();return}if(!date){alert('Renseigne la date de l’intervention.');document.getElementById('rDate').focus();return}const id=document.getElementById('recordId').value;const r={id:id||crypto.randomUUID(),title,date,price:document.getElementById('rPrice').value,km:document.getElementById('rKm').value,garage:document.getElementById('rGarage').value.trim(),notes:document.getElementById('rNotes').value.trim(),photos:editingPhotos};if(id){const i=v.records.findIndex(x=>x.id===id);if(i>=0)v.records[i]=r;else v.records.push(r)}else {if(!Array.isArray(v.records))v.records=[];v.records.push(r)}persist();resetRecord();showTab('history');alert('Intervention enregistrée.')}catch(err){console.error(err);alert('Impossible d’enregistrer : '+(err?.message||err))}});
+document.getElementById('recordForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ try{
+  const v=vehicle();
+  if(!v){alert('Sélectionne d’abord un véhicule.');return}
+  if(!Array.isArray(v.records))v.records=[];
+  const title=document.getElementById('rTitle').value.trim();
+  const date=document.getElementById('rDate').value;
+  if(!title){alert('Renseigne le nom de l’intervention.');document.getElementById('rTitle').focus();return}
+  if(!date){alert('Renseigne la date de l’intervention.');document.getElementById('rDate').focus();return}
+  const id=document.getElementById('recordId').value;
+  const r={id:id||crypto.randomUUID(),title,date,price:document.getElementById('rPrice').value,km:document.getElementById('rKm').value,garage:document.getElementById('rGarage').value.trim(),notes:document.getElementById('rNotes').value.trim(),photos:Array.isArray(editingPhotos)?editingPhotos:[]};
+  if(id){
+   const i=v.records.findIndex(x=>x.id===id);
+   if(i>=0)v.records[i]=r;else v.records.push(r);
+  }else{
+   v.records.push(r);
+  }
+  persist();
+  resetRecord();
+  showTab('history');
+  alert('Intervention enregistrée.');
+ }catch(err){
+  console.error('Erreur enregistrement intervention',err);
+  alert('Impossible d’enregistrer : '+(err?.message||String(err)));
+ }
+});
 document.addEventListener('click',e=>{const thumb=e.target.closest('[data-photo]');if(thumb){const p=editingPhotos[Number(thumb.dataset.photo)];if(p)openPhoto(p.data)}const rmphoto=e.target.closest('[data-removephoto]');if(rmphoto){editingPhotos.splice(Number(rmphoto.dataset.removephoto),1);showPhotoPreview()}const view=e.target.closest('[data-viewrecordphoto]');if(view){const rr=vehicle().records.find(x=>x.id===view.dataset.viewrecordphoto);if(rr?.photos?.[Number(view.dataset.index)])openPhoto(rr.photos[Number(view.dataset.index)].data)}const edit=e.target.closest('[data-edit]');if(edit){const r=vehicle().records.find(x=>x.id===edit.dataset.edit);if(!r)return;document.getElementById('recordId').value=r.id;document.getElementById('rTitle').value=r.title;document.getElementById('rDate').value=r.date||'';document.getElementById('rPrice').value=r.price;document.getElementById('rKm').value=r.km;document.getElementById('rGarage').value=r.garage;document.getElementById('rNotes').value=r.notes;editingPhotos=Array.isArray(r.photos)?[...r.photos]:[];showPhotoPreview();document.getElementById('formTitle').textContent='Modifier l’intervention';showTab('add')}const del=e.target.closest('[data-del]');if(del&&confirm('Supprimer cette intervention ?')){const v=vehicle();v.records=v.records.filter(r=>r.id!==del.dataset.del);persist()}const dr=e.target.closest('[data-delrem]');if(dr&&confirm('Supprimer ce rappel ?')){const v=vehicle();v.reminders=v.reminders.filter(r=>r.id!==dr.dataset.delrem);persist()}});
 document.getElementById('reminderForm').onsubmit=e=>{e.preventDefault();const v=vehicle();v.reminders.push({id:crypto.randomUUID(),title:document.getElementById('remTitle').value.trim(),date:document.getElementById('remDate').value,km:document.getElementById('remKm').value});e.target.reset();persist()};
 document.getElementById('authForm').onsubmit=async e=>{e.preventDefault();const email=document.getElementById('email').value,password=document.getElementById('password').value;setSync('Connexion…');const {error}=await supabase.auth.signInWithPassword({email,password});if(error){alert('Connexion impossible : '+error.message);setSync('Données sur cet appareil')}else await authRefresh()};

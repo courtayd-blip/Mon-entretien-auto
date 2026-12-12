@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#071827"><meta name="description" content="Carnet numérique d'entretien automobile">
+<meta name="theme-color" content="#111820"><meta name="description" content="Carnet numérique d'entretien automobile">
 <title>Mon Entretien Auto</title>
 <link rel="manifest" href="manifest.json">
 <style>
@@ -15,6 +15,37 @@ select,input,textarea{width:100%;background:#081d2b;color:var(--text);border:1px
 .card{margin-bottom:13px}.cardhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.card h2{font-size:16px;margin:0}.muted{color:var(--muted)}.vehiclehero{display:flex;align-items:center;gap:13px}.caricon{width:54px;height:54px;border-radius:15px;background:#123d4a;display:grid;place-items:center;font-size:27px}.vehiclehero h2{font-size:18px;margin:0 0 4px}.vehiclehero p{margin:0;color:var(--muted);font-size:13px}.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}.chip{font-size:11px;padding:6px 9px;border-radius:20px;background:#173d4e;color:#a8e8e1}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{margin-bottom:11px}.full{grid-column:1/-1}.formactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:5px}.record{padding:13px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}.record:first-of-type{border-top:0}.record h3{margin:0 0 4px;font-size:14px}.record p{margin:0;color:var(--muted);font-size:12px;line-height:1.5}.price{white-space:nowrap;text-align:right;font-weight:700;color:var(--turq2)}.empty{text-align:center;padding:24px;color:var(--muted);font-size:13px}.hidden{display:none!important}.status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px}.dot{width:8px;height:8px;border-radius:50%;background:var(--gold)}.dot.ok{background:var(--turq)}.dot.bad{background:var(--danger)}.notice{border:1px solid #28605f;background:#10383b;color:#b9f5e9;padding:12px;border-radius:12px;font-size:12px;line-height:1.5;margin:12px 0}.reminder{border-left:3px solid var(--gold);padding:9px 12px;background:#182f3d;border-radius:0 10px 10px 0;margin:8px 0}.reminder strong{font-size:13px}.reminder p{font-size:12px;color:var(--muted);margin:3px 0 0}.photo-grid{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}.photo-thumb{width:88px;height:88px;object-fit:cover;border-radius:10px;border:1px solid var(--line);cursor:pointer}.photo-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.photo-label{display:inline-flex;align-items:center;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;color:var(--turq2);cursor:pointer;font-size:13px;background:#102b3c}.photo-label input{display:none}.vehicle-photo{width:64px;height:64px;object-fit:cover;border-radius:15px;border:1px solid var(--line)}.photo-note{font-size:11px;color:var(--muted);margin-top:6px}.footer{text-align:center;color:#7895a2;font-size:11px;padding:16px}
 @media(max-width:600px){header{padding-top:17px}.stats{gap:7px}.stat{padding:11px}.stat strong{font-size:18px}.stat small{font-size:10px}.grid2{grid-template-columns:1fr}.full{grid-column:auto}.brand h1{font-size:19px}}
+
+/* Nouvelle identité visuelle : graphite élégant, métal discret et turquoise */
+:root{--bg:#10151b;--panel:#202831;--panel2:#29333d;--line:#46535f;--text:#f2f5f7;--muted:#aab5bf;--turq:#35c9c4;--turq2:#75e1dc;--danger:#ff9292;--gold:#e9c477}
+body{background:radial-gradient(ellipse at 50% -18%,#34414d 0,transparent 46%),linear-gradient(180deg,#151c23 0%,#0d1218 100%);color:var(--text)}
+header{padding-top:25px;padding-bottom:18px}
+.brand{gap:14px}.logo{width:50px;height:50px;border-radius:15px;background:linear-gradient(145deg,#596570,#202a34);border:1px solid #71808c;color:#8ce5e0;box-shadow:inset 0 1px 0 #ffffff35,0 5px 16px #0008}
+.brand h1{font-size:23px;letter-spacing:.1px}.brand p{font-size:12px;letter-spacing:.25px}
+main{padding-top:12px}
+select,input,textarea{background:#151d25;border-color:#485560;color:#f3f6f8;border-radius:10px}
+input:focus,select:focus,textarea:focus{border-color:var(--turq);box-shadow:0 0 0 2px #35c9c422}
+button{background:linear-gradient(180deg,#55d8d1,#26aaa9);color:#082326;box-shadow:0 2px 6px #0004}
+button.secondary{background:linear-gradient(145deg,#35424d,#222c35);color:#f0f4f6;border:1px solid #596773}
+button.ghost{background:#172129;color:#78ddd8;border:1px solid #52616d}
+button.danger{background:#442b31;color:#ffd9d9;border:1px solid #754b53}
+.stat,.card{background:linear-gradient(145deg,#2b353f 0%,#202932 48%,#1a222b 100%);border:1px solid #596570;border-radius:15px;box-shadow:0 5px 14px #0005,inset 0 1px 0 #ffffff18}
+.stat{padding:16px}.stat small{font-size:12px;letter-spacing:.15px}.stat strong{font-size:22px;color:#f4f7f8}
+.tabs{gap:8px;padding:4px 0 14px}
+.tab{background:#202a33;color:#bdc7cf;border:1px solid #48545f;border-radius:10px}
+.tab.active{background:linear-gradient(145deg,#28565a,#1c3e43);color:#a5f4ed;border-color:#4caeaa;box-shadow:inset 0 1px 0 #ffffff20}
+.card{padding:17px;margin-bottom:15px}
+.cardhead{margin-bottom:14px}.card h2{font-size:17px;letter-spacing:.1px}
+.caricon{background:linear-gradient(145deg,#45535f,#202a33);border:1px solid #63717d;color:#8ce5e0;box-shadow:inset 0 1px 0 #ffffff25}
+.vehiclehero h2{font-size:20px}.vehiclehero p{font-size:13px}
+.chip{background:#253e43;color:#a8e8e1;border:1px solid #3c6668}
+.record{padding:14px 0;border-color:#46515b}.record h3{font-size:15px}.record p{font-size:12px}
+.price{color:#8ce5e0}
+.reminder{background:#252f38;border-left-color:#d6b66f}
+.notice{background:#1b3437;border-color:#376c69;color:#c5f1eb}
+.photo-label{background:#202c35;border-color:#596773;color:#8ce5e0}
+.footer{color:#83919c}
+@media(max-width:600px){header{padding-top:19px}.brand h1{font-size:20px}.stat{padding:12px 9px}.stat strong{font-size:18px}.card{padding:14px}.tabs{margin-right:-16px;padding-right:16px}.vehiclehero{align-items:flex-start}}
 </style>
 </head>
 <body>

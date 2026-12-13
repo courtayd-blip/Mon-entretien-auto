@@ -643,6 +643,6 @@ document.getElementById('rDate').value=today();render();
 (()=>{const el=document.getElementById('nas-status-indicator');if(!el)return;
 const url='https://wimxwebgokzqmnsdukkm.supabase.co/functions/v1/nas-status';
 async function refreshNasStatus(){try{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error('status');const s=await r.json();const online=s.online===true;el.classList.toggle('online',online);el.classList.toggle('offline',!online);const label=online?'NAS allumé':'NAS éteint';el.title=label;el.setAttribute('aria-label',label)}catch(e){el.classList.remove('online');el.classList.add('offline');el.title='État du NAS indisponible';el.setAttribute('aria-label','État du NAS indisponible')}}
-refreshNasStatus();setInterval(refreshNasStatus,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshNasStatus()});
+refreshNasStatus();setInterval(refreshNasStatus,10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshNasStatus()});
 })();
 </script></body></html>

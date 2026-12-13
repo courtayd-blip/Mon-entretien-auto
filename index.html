@@ -470,12 +470,61 @@ function loadData(){
  }catch(e){console.warn('Lecture des données locales impossible',e)}
  return {vehicles:[{id:crypto.randomUUID(),make:'Citroën',model:'DS4',year:'2012',engine:'2.0 HDi',plate:'',notes:'',records:[{id:crypto.randomUUID(),title:'Pneus',date:'',price:'',km:'',garage:'',notes:'Intervention déjà effectuée — compléter le prix et le kilométrage si souhaité.'}],reminders:[]}]};
 }
-function persist(){try{localStorage.setItem(STORE,JSON.stringify(data))}catch(e){alert('Le stockage de cet appareil est plein. Retire quelques photos puis réessaie.');return}render();queueCloudSave()}
+const LOCAL_CHANGE_KEY='monEntretienAutoLocalChange_v1', LAST_SYNC_KEY='monEntretienAutoLastSync_v1';
+function persist(){try{localStorage.setItem(STORE,JSON.stringify(data));localStorage.setItem(LOCAL_CHANGE_KEY,String(Date.now()))}catch(e){alert('Le stockage de cet appareil est plein. Retire quelques photos puis réessaie.');return}render();queueCloudSave()}
 function cloudMessage(message,show=true){const el=document.getElementById('cloudMessage');el.textContent=message;el.classList.toggle('hidden',!show)}
 function setCloudUI(user){cloudUser=user;document.getElementById('cloudAuth').classList.toggle('hidden',!!user);document.getElementById('cloudConnected').classList.toggle('hidden',!user);if(user)document.getElementById('cloudUserLabel').textContent='Connecté : '+user.email}
 function queueCloudSave(){if(!cloudUser||applyingCloud)return;clearTimeout(cloudTimer);document.getElementById('cloudStatus').textContent='Modifications en attente…';cloudTimer=setTimeout(saveCloud,1200)}
-async function saveCloud(){if(!cloudUser||applyingCloud)return;document.getElementById('cloudStatus').textContent='Sauvegarde en cours…';const {error}=await supabase.from('user_backups').upsert({user_id:cloudUser.id,payload:data,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error){document.getElementById('cloudStatus').textContent='Erreur de sauvegarde : '+error.message;return}document.getElementById('cloudStatus').textContent='Dernière sauvegarde : '+new Date().toLocaleString('fr-FR')}
-async function syncAfterLogin(user){setCloudUI(user);cloudMessage('Vérification de ta sauvegarde en ligne…');const {data:row,error}=await supabase.from('user_backups').select('payload,updated_at').eq('user_id',user.id).maybeSingle();if(error){cloudMessage('Impossible de lire la sauvegarde : '+error.message);return}if(row?.payload){const useCloud=confirm('Une sauvegarde en ligne existe (mise à jour le '+new Date(row.updated_at).toLocaleString('fr-FR')+').\n\nOK : restaurer la sauvegarde en ligne sur cet appareil.\nAnnuler : conserver les données de cet appareil et les envoyer en ligne.');if(useCloud){applyingCloud=true;data=row.payload;currentId=data.vehicles?.[0]?.id||null;localStorage.setItem(STORE,JSON.stringify(data));render();applyingCloud=false;document.getElementById('cloudStatus').textContent='Données restaurées depuis le cloud.';cloudMessage('Sauvegarde en ligne restaurée.',false)}else{await saveCloud();cloudMessage('Les données de cet appareil ont été conservées.',false)}}else{await saveCloud();cloudMessage('Première sauvegarde en ligne créée.',false)}}
+async function saveCloud(){if(!cloudUser||applyingCloud)return;document.getElementById('cloudStatus').textContent='Sauvegarde en cours…';const savedAt=new Date().toISOString();const {error}=await supabase.from('user_backups').upsert({user_id:cloudUser.id,payload:data,updated_at:savedAt},{onConflict:'user_id'});if(error){document.getElementById('cloudStatus').textContent='Erreur de sauvegarde : '+error.message;return}localStorage.setItem(LAST_SYNC_KEY,String(Date.parse(savedAt)));localStorage.removeItem(LOCAL_CHANGE_KEY);document.getElementById('cloudStatus').textContent='Dernière sauvegarde : '+new Date(savedAt).toLocaleString('fr-FR')}
+async function syncAfterLogin(user){
+ setCloudUI(user);
+ cloudMessage('Vérification de la synchronisation…');
+ const {data:row,error}=await supabase.from('user_backups').select('payload,updated_at').eq('user_id',user.id).maybeSingle();
+ if(error){cloudMessage('Impossible de lire la sauvegarde : '+error.message);return}
+ if(!row?.payload){await saveCloud();cloudMessage('Première sauvegarde en ligne créée.',false);return}
+ const cloudAt=Date.parse(row.updated_at||'')||0;
+ const localAt=Number(localStorage.getItem(LOCAL_CHANGE_KEY)||0);
+ const lastSyncAt=Number(localStorage.getItem(LAST_SYNC_KEY)||0);
+ if(!lastSyncAt){
+  const useCloud=confirm('Une sauvegarde en ligne existe (mise à jour le '+new Date(row.updated_at).toLocaleString('fr-FR')+').\\n\\nOK : restaurer la sauvegarde en ligne sur cet appareil.\\nAnnuler : conserver les données de cet appareil et les envoyer en ligne.\\n\\nCe choix ne sera demandé qu’une seule fois sur cet appareil.');
+  if(useCloud){
+   applyingCloud=true;
+   data=row.payload;
+   currentId=data.vehicles?.[0]?.id||null;
+   localStorage.setItem(STORE,JSON.stringify(data));
+   localStorage.setItem(LAST_SYNC_KEY,String(cloudAt||Date.now()));
+   localStorage.removeItem(LOCAL_CHANGE_KEY);
+   render();
+   applyingCloud=false;
+   document.getElementById('cloudStatus').textContent='Données restaurées depuis le cloud.';
+   cloudMessage('Sauvegarde en ligne restaurée. Synchronisation automatique activée.',false);
+  }else{
+   await saveCloud();
+   cloudMessage('Données de cet appareil conservées. Synchronisation automatique activée.',false);
+  }
+  return;
+ }
+ if(localAt>cloudAt){
+  await saveCloud();
+  cloudMessage('Données de cet appareil envoyées dans le cloud.',false);
+  return;
+ }
+ if(cloudAt>Math.max(localAt,lastSyncAt)){
+  applyingCloud=true;
+  data=row.payload;
+  currentId=data.vehicles?.[0]?.id||null;
+  localStorage.setItem(STORE,JSON.stringify(data));
+  localStorage.setItem(LAST_SYNC_KEY,String(cloudAt));
+  localStorage.removeItem(LOCAL_CHANGE_KEY);
+  render();
+  applyingCloud=false;
+  document.getElementById('cloudStatus').textContent='Données récentes récupérées depuis le cloud.';
+  cloudMessage('Synchronisation automatique terminée.',false);
+  return;
+ }
+ document.getElementById('cloudStatus').textContent='Données synchronisées.';
+ cloudMessage('Aucune modification à synchroniser.',false);
+}
 document.getElementById('cloudSignUp').onclick=async()=>{const email=document.getElementById('cloudEmail').value.trim(),password=document.getElementById('cloudPassword').value;if(!email||password.length<6){cloudMessage('Saisis une adresse e-mail et un mot de passe d’au moins 6 caractères.');return}const {data:result,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:'https://courtayd-blip.github.io/Mon-entretien-auto/'}});if(error){cloudMessage('Création du compte impossible : '+error.message);return}if(result.session)await syncAfterLogin(result.user);else cloudMessage('Compte créé. Consulte ta boîte e-mail pour confirmer ton adresse, puis reviens te connecter.')}
 document.getElementById('cloudSignIn').onclick=async()=>{const email=document.getElementById('cloudEmail').value.trim(),password=document.getElementById('cloudPassword').value;if(!email||!password){cloudMessage('Saisis ton adresse e-mail et ton mot de passe.');return}const {data:result,error}=await supabase.auth.signInWithPassword({email,password});if(error){cloudMessage('Connexion impossible : '+error.message);return}await syncAfterLogin(result.user)}
 document.getElementById('cloudSignOut').onclick=async()=>{await supabase.auth.signOut();setCloudUI(null);cloudMessage('Tu es déconnecté. Les données restent sur cet appareil.',false)}

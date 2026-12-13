@@ -425,6 +425,7 @@ body{background:radial-gradient(ellipse at 50% -18%,#182631 0%,#080e15 42%,#0205
 <section id="backup" class="hidden">
 <div class="card"><div class="cardhead"><h2>☁️ Sauvegarde en ligne</h2></div>
 <p class="muted" style="font-size:13px;line-height:1.6">Connecte-toi pour sauvegarder automatiquement tes véhicules, interventions, dépenses, rappels et photos en ligne.</p>
+<div class="status" role="status" aria-live="polite" style="margin:10px 0"><span id="cloudConnectionDot" class="dot bad"></span><span id="cloudConnectionLabel">Déconnecté</span></div>
 <div id="cloudAuth">
 <div class="field"><label for="cloudEmail">Adresse e-mail</label><input id="cloudEmail" type="email" autocomplete="email" placeholder="ton adresse e-mail"></div>
 <div class="field"><label for="cloudPassword">Mot de passe</label><input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Au moins 6 caractères"></div>
@@ -473,7 +474,7 @@ function loadData(){
 const LOCAL_CHANGE_KEY='monEntretienAutoLocalChange_v1', LAST_SYNC_KEY='monEntretienAutoLastSync_v1';
 function persist(){try{localStorage.setItem(STORE,JSON.stringify(data));localStorage.setItem(LOCAL_CHANGE_KEY,String(Date.now()))}catch(e){alert('Le stockage de cet appareil est plein. Retire quelques photos puis réessaie.');return}render();queueCloudSave()}
 function cloudMessage(message,show=true){const el=document.getElementById('cloudMessage');el.textContent=message;el.classList.toggle('hidden',!show)}
-function setCloudUI(user){cloudUser=user;document.getElementById('cloudAuth').classList.toggle('hidden',!!user);document.getElementById('cloudConnected').classList.toggle('hidden',!user);if(user)document.getElementById('cloudUserLabel').textContent='Connecté : '+user.email}
+function setCloudUI(user){cloudUser=user;document.getElementById('cloudAuth').classList.toggle('hidden',!!user);document.getElementById('cloudConnected').classList.toggle('hidden',!user);const dot=document.getElementById('cloudConnectionDot'),label=document.getElementById('cloudConnectionLabel');dot.className='dot '+(user?'ok':'bad');label.textContent=user?'Connecté':'Déconnecté';if(user)document.getElementById('cloudUserLabel').textContent='Connecté : '+user.email}
 function queueCloudSave(){if(!cloudUser||applyingCloud)return;clearTimeout(cloudTimer);document.getElementById('cloudStatus').textContent='Modifications en attente…';cloudTimer=setTimeout(saveCloud,1200)}
 async function saveCloud(){if(!cloudUser||applyingCloud)return;document.getElementById('cloudStatus').textContent='Sauvegarde en cours…';const savedAt=new Date().toISOString();const {error}=await supabase.from('user_backups').upsert({user_id:cloudUser.id,payload:data,updated_at:savedAt},{onConflict:'user_id'});if(error){document.getElementById('cloudStatus').textContent='Erreur de sauvegarde : '+error.message;return}localStorage.setItem(LAST_SYNC_KEY,String(Date.parse(savedAt)));localStorage.removeItem(LOCAL_CHANGE_KEY);document.getElementById('cloudStatus').textContent='Dernière sauvegarde : '+new Date(savedAt).toLocaleString('fr-FR')}
 async function syncAfterLogin(user){

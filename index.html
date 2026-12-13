@@ -436,7 +436,7 @@ body{background:radial-gradient(ellipse at 50% -18%,#182631 0%,#080e15 42%,#0205
 <div class="field"><label for="cloudConfirmPassword">Confirmer le mot de passe</label><input id="cloudConfirmPassword" type="password" autocomplete="new-password" placeholder="Répète le nouveau mot de passe"></div>
 <div class="formactions"><button id="cloudSavePassword">Enregistrer le nouveau mot de passe</button></div>
 </div>
-<div id="cloudConnected" class="hidden"><div class="status"><span class="dot ok"></span><span id="cloudUserLabel">Connecté</span></div><p id="cloudStatus" class="muted" style="font-size:13px">En attente de synchronisation…</p><button class="secondary" id="cloudSignOut">Se déconnecter</button></div>
+<div id="cloudConnected" class="hidden"><div class="status"><span class="dot ok"></span><span id="cloudUserLabel">Connecté</span></div><p id="cloudStatus" class="muted" style="font-size:13px">En attente de synchronisation…</p><div class="formactions" style="display:grid;grid-template-columns:1fr;gap:9px;margin:12px 0"><button class="secondary" id="verifyCloudBtn">Vérifier la sauvegarde en ligne</button><button class="secondary" id="restoreCloudBtn">Restaurer la sauvegarde en ligne</button><button class="secondary" id="sendLocalBtn">Envoyer les données de cet appareil vers Supabase</button></div><button class="secondary" id="cloudSignOut">Se déconnecter</button></div>
 <p id="cloudMessage" class="notice hidden" role="status"></p>
 </div>
 <div class="card"><div class="cardhead"><h2>Sauvegarde manuelle</h2></div><p class="muted" style="font-size:13px;line-height:1.6">Tu peux aussi conserver une copie sur ton ordinateur.</p><div class="formactions"><button class="secondary" id="exportBtn">Exporter mes données</button><label class="ghost" style="display:inline-flex;align-items:center;padding:10px 13px;border:1px solid var(--line);border-radius:12px;color:var(--turq2);cursor:pointer">Importer une sauvegarde<input id="importFile" type="file" accept="application/json" hidden></label></div></div>
@@ -527,6 +527,57 @@ async function syncAfterLogin(user){
 }
 document.getElementById('cloudSignUp').onclick=async()=>{const email=document.getElementById('cloudEmail').value.trim(),password=document.getElementById('cloudPassword').value;if(!email||password.length<6){cloudMessage('Saisis une adresse e-mail et un mot de passe d’au moins 6 caractères.');return}const {data:result,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:'https://courtayd-blip.github.io/Mon-entretien-auto/'}});if(error){cloudMessage('Création du compte impossible : '+error.message);return}if(result.session)await syncAfterLogin(result.user);else cloudMessage('Compte créé. Consulte ta boîte e-mail pour confirmer ton adresse, puis reviens te connecter.')}
 document.getElementById('cloudSignIn').onclick=async()=>{const email=document.getElementById('cloudEmail').value.trim(),password=document.getElementById('cloudPassword').value;if(!email||!password){cloudMessage('Saisis ton adresse e-mail et ton mot de passe.');return}const {data:result,error}=await supabase.auth.signInWithPassword({email,password});if(error){cloudMessage('Connexion impossible : '+error.message);return}await syncAfterLogin(result.user)}
+async function getCloudBackup(){
+ if(!cloudUser)throw new Error('Connecte-toi à Supabase.');
+ const {data:row,error}=await supabase.from('user_backups').select('payload,updated_at').eq('user_id',cloudUser.id).maybeSingle();
+ if(error)throw error;
+ if(!row?.payload)throw new Error('Aucune sauvegarde en ligne trouvée.');
+ return row;
+}
+function cloudBackupSummary(payload){
+ const vehicles=Array.isArray(payload?.vehicles)?payload.vehicles:[];
+ const records=vehicles.reduce((n,v)=>n+(Array.isArray(v.records)?v.records.length:0),0);
+ const reminders=vehicles.reduce((n,v)=>n+(Array.isArray(v.reminders)?v.reminders.length:0),0);
+ return vehicles.length+' véhicule(s), '+records+' intervention(s), '+reminders+' rappel(s)';
+}
+document.getElementById('verifyCloudBtn').onclick=async()=>{
+ const b=document.getElementById('verifyCloudBtn');b.disabled=true;
+ try{
+  const row=await getCloudBackup();
+  const when=new Date(row.updated_at||Date.now()).toLocaleString('fr-FR');
+  cloudMessage('Sauvegarde en ligne trouvée : '+when+'. Contenu : '+cloudBackupSummary(row.payload)+'. Aucune donnée n’a été modifiée.');
+  document.getElementById('cloudStatus').textContent='Sauvegarde en ligne vérifiée : '+when;
+ }catch(e){cloudMessage('Vérification impossible : '+e.message)}
+ finally{b.disabled=false}
+};
+document.getElementById('restoreCloudBtn').onclick=async()=>{
+ const b=document.getElementById('restoreCloudBtn');b.disabled=true;
+ try{
+  const row=await getCloudBackup();
+  const when=new Date(row.updated_at||Date.now()).toLocaleString('fr-FR');
+  if(!confirm('Restaurer la sauvegarde Supabase du '+when+' ('+cloudBackupSummary(row.payload)+') ?\\n\\nLes données actuellement présentes sur cet appareil seront remplacées.'))return;
+  clearTimeout(cloudTimer);applyingCloud=true;
+  data=row.payload;currentId=data.vehicles?.[0]?.id||null;
+  localStorage.setItem(STORE,JSON.stringify(data));
+  localStorage.setItem(LAST_SYNC_KEY,String(Date.parse(row.updated_at)||Date.now()));
+  localStorage.removeItem(LOCAL_CHANGE_KEY);
+  render();applyingCloud=false;
+  document.getElementById('cloudStatus').textContent='Sauvegarde restaurée : '+when;
+  cloudMessage('Sauvegarde en ligne restaurée sur cet appareil.');
+ }catch(e){applyingCloud=false;cloudMessage('Restauration impossible : '+e.message)}
+ finally{b.disabled=false}
+};
+document.getElementById('sendLocalBtn').onclick=async()=>{
+ const b=document.getElementById('sendLocalBtn');b.disabled=true;
+ try{
+  if(!confirm('Envoyer les données présentes sur cet appareil vers Supabase ? La sauvegarde en ligne actuelle sera remplacée.'))return;
+  clearTimeout(cloudTimer);
+  localStorage.setItem(LOCAL_CHANGE_KEY,String(Date.now()));
+  await saveCloud();
+  if(!localStorage.getItem(LOCAL_CHANGE_KEY))cloudMessage('Les données de cet appareil ont été envoyées vers Supabase.');
+ }catch(e){cloudMessage('Envoi impossible : '+e.message)}
+ finally{b.disabled=false}
+};
 document.getElementById('cloudSignOut').onclick=async()=>{await supabase.auth.signOut();setCloudUI(null);cloudMessage('Tu es déconnecté. Les données restent sur cet appareil.',false)}
 
 supabase.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){document.getElementById('cloudAuth').classList.add('hidden');document.getElementById('cloudConnected').classList.add('hidden');document.getElementById('cloudRecovery').classList.remove('hidden');cloudMessage('Lien de récupération reconnu. Choisis maintenant ton nouveau mot de passe.')}});

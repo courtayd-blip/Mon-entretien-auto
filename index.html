@@ -447,8 +447,8 @@ body{background:radial-gradient(ellipse at 50% -18%,#182631 0%,#080e15 42%,#0205
 </main>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-const SUPABASE_URL='https://aacrwltzzibdastszjex.supabase.co';
-const SUPABASE_KEY='sb_publishable_sA2sX9j8QKAlnciRMekoug_JNkuR3Ib';
+const SUPABASE_URL='https://wimxwebgokzqmnsdukkm.supabase.co';
+const SUPABASE_KEY='sb_publishable__OBYbGkI-M5tjjjZ8zP6fA_IYORHKmV';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
 let cloudUser=null, cloudTimer=null, applyingCloud=false;
 const STORE='monEntretienAuto_v1';
@@ -477,13 +477,13 @@ function persist(){try{localStorage.setItem(STORE,JSON.stringify(data));localSto
 function cloudMessage(message,show=true){const el=document.getElementById('cloudMessage');el.textContent=message;el.classList.toggle('hidden',!show)}
 function setCloudUI(user){cloudUser=user;document.getElementById('cloudAuth').classList.toggle('hidden',!!user);document.getElementById('cloudConnected').classList.toggle('hidden',!user);const dot=document.getElementById('cloudConnectionDot'),label=document.getElementById('cloudConnectionLabel');dot.className='dot '+(user?'ok':'bad');label.textContent=user?'Connecté':'Déconnecté';if(user)document.getElementById('cloudUserLabel').textContent='Connecté : '+user.email;const home=document.getElementById('home-cloud-status');if(home){home.classList.toggle('online',!!user);home.classList.toggle('offline',!user);home.innerHTML='<span class="home-cloud-dot"></span><strong>'+(user?'Sauvegarde en ligne : connecté':'Sauvegarde en ligne : déconnecté')+'</strong>'}}
 function queueCloudSave(){if(!cloudUser||applyingCloud)return;clearTimeout(cloudTimer);document.getElementById('cloudStatus').textContent='Modifications en attente…';cloudTimer=setTimeout(saveCloud,1200)}
-async function saveCloud(){if(!cloudUser||applyingCloud)return;document.getElementById('cloudStatus').textContent='Sauvegarde en cours…';const savedAt=new Date().toISOString();const {error}=await supabase.from('user_backups').upsert({user_id:cloudUser.id,payload:data,updated_at:savedAt},{onConflict:'user_id'});if(error){document.getElementById('cloudStatus').textContent='Erreur de sauvegarde : '+error.message;return}localStorage.setItem(LAST_SYNC_KEY,String(Date.parse(savedAt)));localStorage.removeItem(LOCAL_CHANGE_KEY);document.getElementById('cloudStatus').textContent='Dernière sauvegarde : '+new Date(savedAt).toLocaleString('fr-FR')}
+async function saveCloud(){if(!cloudUser||applyingCloud)return;document.getElementById('cloudStatus').textContent='Sauvegarde en cours…';const savedAt=new Date().toISOString();const {error}=await supabase.from('auto_backups').upsert({user_id:cloudUser.id,backup_data:data,updated_at:savedAt},{onConflict:'user_id'});if(error){document.getElementById('cloudStatus').textContent='Erreur de sauvegarde : '+error.message;return}localStorage.setItem(LAST_SYNC_KEY,String(Date.parse(savedAt)));localStorage.removeItem(LOCAL_CHANGE_KEY);document.getElementById('cloudStatus').textContent='Dernière sauvegarde : '+new Date(savedAt).toLocaleString('fr-FR')}
 async function syncAfterLogin(user){
  setCloudUI(user);
  cloudMessage('Vérification de la synchronisation…');
- const {data:row,error}=await supabase.from('user_backups').select('payload,updated_at').eq('user_id',user.id).maybeSingle();
+ const {data:row,error}=await supabase.from('auto_backups').select('backup_data,updated_at').eq('user_id',user.id).maybeSingle();
  if(error){cloudMessage('Impossible de lire la sauvegarde : '+error.message);return}
- if(!row?.payload){await saveCloud();cloudMessage('Première sauvegarde en ligne créée.',false);return}
+ if(!row?.backup_data){await saveCloud();cloudMessage('Première sauvegarde en ligne créée.',false);return}
  const cloudAt=Date.parse(row.updated_at||'')||0;
  const localAt=Number(localStorage.getItem(LOCAL_CHANGE_KEY)||0);
  const lastSyncAt=Number(localStorage.getItem(LAST_SYNC_KEY)||0);
@@ -491,7 +491,7 @@ async function syncAfterLogin(user){
   const useCloud=confirm('Une sauvegarde en ligne existe (mise à jour le '+new Date(row.updated_at).toLocaleString('fr-FR')+').\n\nOK : restaurer la sauvegarde en ligne sur cet appareil.\nAnnuler : conserver les données de cet appareil et les envoyer en ligne.\n\nCe choix ne sera demandé qu’une seule fois sur cet appareil.');
   if(useCloud){
    applyingCloud=true;
-   data=row.payload;
+   data=row.backup_data;
    currentId=data.vehicles?.[0]?.id||null;
    localStorage.setItem(STORE,JSON.stringify(data));
    localStorage.setItem(LAST_SYNC_KEY,String(cloudAt||Date.now()));
@@ -513,7 +513,7 @@ async function syncAfterLogin(user){
  }
  if(cloudAt>Math.max(localAt,lastSyncAt)){
   applyingCloud=true;
-  data=row.payload;
+  data=row.backup_data;
   currentId=data.vehicles?.[0]?.id||null;
   localStorage.setItem(STORE,JSON.stringify(data));
   localStorage.setItem(LAST_SYNC_KEY,String(cloudAt));
@@ -531,9 +531,9 @@ document.getElementById('cloudSignUp').onclick=async()=>{const email=document.ge
 document.getElementById('cloudSignIn').onclick=async()=>{const email=document.getElementById('cloudEmail').value.trim(),password=document.getElementById('cloudPassword').value;if(!email||!password){cloudMessage('Saisis ton adresse e-mail et ton mot de passe.');return}const {data:result,error}=await supabase.auth.signInWithPassword({email,password});if(error){cloudMessage('Connexion impossible : '+error.message);return}await syncAfterLogin(result.user)}
 async function getCloudBackup(){
  if(!cloudUser)throw new Error('Connecte-toi à Supabase.');
- const {data:row,error}=await supabase.from('user_backups').select('payload,updated_at').eq('user_id',cloudUser.id).maybeSingle();
+ const {data:row,error}=await supabase.from('auto_backups').select('backup_data,updated_at').eq('user_id',cloudUser.id).maybeSingle();
  if(error)throw error;
- if(!row?.payload)throw new Error('Aucune sauvegarde en ligne trouvée.');
+ if(!row?.backup_data)throw new Error('Aucune sauvegarde en ligne trouvée.');
  return row;
 }
 function cloudBackupSummary(payload){
@@ -547,7 +547,7 @@ document.getElementById('verifyCloudBtn').onclick=async()=>{
  try{
   const row=await getCloudBackup();
   const when=new Date(row.updated_at||Date.now()).toLocaleString('fr-FR');
-  cloudMessage('Sauvegarde en ligne trouvée : '+when+'. Contenu : '+cloudBackupSummary(row.payload)+'. Aucune donnée n’a été modifiée.');
+  cloudMessage('Sauvegarde en ligne trouvée : '+when+'. Contenu : '+cloudBackupSummary(row.backup_data)+'. Aucune donnée n’a été modifiée.');
   document.getElementById('cloudStatus').textContent='Sauvegarde en ligne vérifiée : '+when;
  }catch(e){cloudMessage('Vérification impossible : '+e.message)}
  finally{b.disabled=false}
@@ -557,9 +557,9 @@ document.getElementById('restoreCloudBtn').onclick=async()=>{
  try{
   const row=await getCloudBackup();
   const when=new Date(row.updated_at||Date.now()).toLocaleString('fr-FR');
-  if(!confirm('Restaurer la sauvegarde Supabase du '+when+' ('+cloudBackupSummary(row.payload)+') ?\\n\\nLes données actuellement présentes sur cet appareil seront remplacées.'))return;
+  if(!confirm('Restaurer la sauvegarde Supabase du '+when+' ('+cloudBackupSummary(row.backup_data)+') ?\\n\\nLes données actuellement présentes sur cet appareil seront remplacées.'))return;
   clearTimeout(cloudTimer);applyingCloud=true;
-  data=row.payload;currentId=data.vehicles?.[0]?.id||null;
+  data=row.backup_data;currentId=data.vehicles?.[0]?.id||null;
   localStorage.setItem(STORE,JSON.stringify(data));
   localStorage.setItem(LAST_SYNC_KEY,String(Date.parse(row.updated_at)||Date.now()));
   localStorage.removeItem(LOCAL_CHANGE_KEY);

@@ -486,7 +486,7 @@ async function syncAfterLogin(user){
  const localAt=Number(localStorage.getItem(LOCAL_CHANGE_KEY)||0);
  const lastSyncAt=Number(localStorage.getItem(LAST_SYNC_KEY)||0);
  if(!lastSyncAt){
-  const useCloud=confirm('Une sauvegarde en ligne existe (mise à jour le '+new Date(row.updated_at).toLocaleString('fr-FR')+').\\n\\nOK : restaurer la sauvegarde en ligne sur cet appareil.\\nAnnuler : conserver les données de cet appareil et les envoyer en ligne.\\n\\nCe choix ne sera demandé qu’une seule fois sur cet appareil.');
+  const useCloud=confirm('Une sauvegarde en ligne existe (mise à jour le '+new Date(row.updated_at).toLocaleString('fr-FR')+').\n\nOK : restaurer la sauvegarde en ligne sur cet appareil.\nAnnuler : conserver les données de cet appareil et les envoyer en ligne.\n\nCe choix ne sera demandé qu’une seule fois sur cet appareil.');
   if(useCloud){
    applyingCloud=true;
    data=row.payload;

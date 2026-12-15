@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071b2b">
+<title>Mes Factures</title>
+<style>
+:root{color-scheme:dark;--bg:#071b2b;--panel:#102b3b;--panel2:#153849;--line:#245266;--text:#edfafa;--muted:#9bb8c2;--aqua:#35d4c2;--aqua2:#7ce8d9;--danger:#ff8b8b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#123b4c 0,transparent 42%),var(--bg);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:22px max(18px,calc((100vw - 900px)/2));border-bottom:1px solid #ffffff16;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#43e0cf,#168d9a);display:grid;place-items:center;color:#06232e;font-size:23px;font-weight:900;box-shadow:0 8px 24px #18b9ad33}
+h1{font-size:21px;margin:0}header small{color:var(--muted)}button,.btn{border:0;border-radius:12px;padding:12px 16px;font-weight:700;font-size:14px;cursor:pointer;background:var(--aqua);color:#06232e}button.secondary{background:#1b4051;color:var(--text);border:1px solid var(--line)}button:disabled{opacity:.5;cursor:wait}
+main{max-width:900px;margin:0 auto;padding:24px 18px 60px}.welcome{background:linear-gradient(135deg,#123849,#102b3b);border:1px solid var(--line);border-radius:22px;padding:25px;margin:12px 0 22px}.welcome h2{margin:0 0 8px;font-size:24px}.muted{color:var(--muted)}.center{text-align:center;padding:60px 20px}.hidden{display:none!important}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:24px 0 16px;flex-wrap:wrap}.toolbar h2{margin:0;font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:13px}.folder{background:linear-gradient(145deg,#15394a,#102b3b);border:1px solid var(--line);border-radius:17px;padding:18px;text-align:left;color:var(--text);min-height:112px;display:flex;flex-direction:column;gap:12px}.folder:hover{border-color:var(--aqua)}.folder .symbol{font-size:26px}.folder strong{font-size:15px}.folder small{color:var(--muted)}
+.back{background:transparent;color:var(--aqua2);padding:8px 0;margin:4px 0 15px}.invoice{background:#102b3b;border:1px solid var(--line);border-radius:15px;padding:15px;display:flex;align-items:center;gap:13px;margin:10px 0}.pdf{width:43px;height:48px;border-radius:10px;background:#7b343d;color:#ffe7e7;display:grid;place-items:center;font-size:12px;font-weight:900;flex:none}.invinfo{min-width:0;flex:1}.invinfo strong{display:block;overflow-wrap:anywhere}.invinfo small{color:var(--muted)}.invactions{display:flex;gap:7px;flex-wrap:wrap}
+.notice{padding:13px 15px;border:1px solid var(--line);background:#102b3b;border-radius:13px;color:var(--muted);line-height:1.5;margin:12px 0}.error{color:#ffd0d0;border-color:#884b54}.formrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}input,select{width:100%;padding:13px;border-radius:11px;border:1px solid var(--line);background:#071f2d;color:var(--text);font:inherit}input[type=file]{padding:10px}.modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;padding:18px;z-index:5}.dialog{width:min(100%,480px);background:#102b3b;border:1px solid var(--line);border-radius:20px;padding:22px}.dialog h2{margin:0 0 8px}.dialog .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+footer{text-align:center;color:#71909b;font-size:12px;padding:30px}
+@media(max-width:520px){header{padding:16px}.formrow{grid-template-columns:1fr}.invoice{align-items:flex-start}.invactions{flex-direction:column}.invactions button{padding:9px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header><div class="brand"><div class="logo">€</div><div><h1>Mes Factures</h1><small>Mes documents, bien rangés</small></div></div><button id="logout" class="secondary hidden">Déconnexion</button></header>
+<main>
+<section id="login" class="welcome center">
+<div style="font-size:42px;margin-bottom:12px">📁</div><h2>Retrouve toutes tes factures</h2>
+<p class="muted">Connecte-toi avec le compte Google associé à ton espace pour afficher tes dossiers et tes PDF.</p>
+<button id="loginBtn">Continuer avec Google</button>
+<p id="loginMsg" class="muted" style="font-size:13px;margin-top:15px"></p>
+</section>
+<section id="app" class="hidden">
+<div class="welcome"><h2>Bonjour 👋</h2><p class="muted" style="margin-bottom:0">Tes factures sont classées par dossier. Appuie sur un dossier pour l'ouvrir et retrouver ses PDF.</p></div>
+<div id="home">
+<div class="toolbar"><h2>Mes dossiers</h2><button id="addBtn">＋ Ajouter une facture</button></div>
+<div id="folders" class="grid"></div>
+</div>
+<div id="folderPage" class="hidden">
+<button id="backBtn" class="back">← Tous les dossiers</button>
+<div class="toolbar"><h2 id="folderTitle">Dossier</h2><button id="addInFolder">＋ Ajouter</button></div>
+<div id="invoiceList"></div>
+</div>
+<div id="status" class="notice hidden"></div>
+</section>
+</main>
+<footer>Mes Factures · Stockage des PDF sur Google Drive</footer>
+<div id="modal" class="modal hidden"><div class="dialog"><h2>Ajouter une facture</h2><p class="muted" style="margin-top:0">Le PDF sera envoyé dans ton Google Drive.</p>
+<label for="title">Nom de la facture</label><input id="title" placeholder="Ex. Facture électricité décembre">
+<div class="formrow"><div><label for="category">Dossier</label><select id="category"></select></div><div><label for="date">Date</label><input id="date" type="date"></div></div>
+<div class="formrow"><div><label for="provider">Fournisseur (facultatif)</label><input id="provider" placeholder="EDF, Orange…"></div><div><label for="amount">Montant en € (facultatif)</label><input id="amount" type="number" min="0" step="0.01" placeholder="0,00"></div></div>
+<label for="pdfFile">Fichier PDF</label><input id="pdfFile" type="file" accept="application/pdf,.pdf">
+<div class="actions"><button id="cancel" class="secondary">Annuler</button><button id="save">Enregistrer</button></div>
+<p id="uploadMsg" class="muted" style="font-size:13px"></p></div></div>
+<script>
+const SUPABASE_URL='https://aacrwltzzibdastszjex.supabase.co';
+const SUPABASE_KEY='sb_publishable_sA2sX9j8QKAlnciRMekoug_JNkuR3Ib';
+const CATEGORIES=['Électricité','Gaz','Eau','Téléphone','Internet','Assurance','Banque','Impôts','Santé','Logement','Autres'];
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let session=null, invoices=[], currentFolder=null;
+const $=id=>document.getElementById(id);
+function showStatus(message,error=false){$('status').textContent=message;$('status').classList.remove('hidden','error');if(error)$('status').classList.add('error')}
+function driveLink(row){return row.drive_web_view_link||('https://drive.google.com/file/d/'+encodeURIComponent(row.drive_file_id)+'/view')}
+function renderFolders(){
+ const counts=Object.fromEntries(CATEGORIES.map(c=>[c,invoices.filter(i=>i.category===c).length]));
+ $('folders').innerHTML=CATEGORIES.map(c=>'<button class="folder" data-folder="'+c.replaceAll('"','&quot;')+'"><span class="symbol">📁</span><strong>'+c+'</strong><small>'+counts[c]+' facture(s)</small></button>').join('');
+ $('folders').querySelectorAll('[data-folder]').forEach(b=>b.addEventListener('click',()=>openFolder(b.dataset.folder)));
+}
+function openFolder(cat){currentFolder=cat;$('home').classList.add('hidden');$('folderPage').classList.remove('hidden');$('folderTitle').textContent=cat;
+ const rows=invoices.filter(i=>i.category===cat).sort((a,b)=>(b.invoice_date||'').localeCompare(a.invoice_date||''));
+ $('invoiceList').innerHTML=rows.length?rows.map(r=>'<div class="invoice"><div class="pdf">PDF</div><div class="invinfo"><strong>'+escapeHtml(r.title||r.file_name)+'</strong><small>'+escapeHtml(r.provider||r.file_name||'')+' · '+(r.invoice_date?new Date(r.invoice_date+'T12:00:00').toLocaleDateString('fr-FR'):'Date inconnue')+(r.amount!=null?' · '+Number(r.amount).toLocaleString('fr-FR',{style:'currency',currency:'EUR'}):'')+'</small></div><div class="invactions"><button data-open="'+r.id+'">Ouvrir</button></div></div>').join(''):'<div class="notice">Ce dossier est vide pour le moment.</div>';
+ $('invoiceList').querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{const r=rows.find(x=>x.id===b.dataset.open);window.open(driveLink(r),'_blank','noopener')}));
+}
+function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function loadInvoices(){const {data,error}=await sb.from('invoices').select('*').order('created_at',{ascending:false});if(error)throw error;invoices=data||[];renderFolders()}
+async function showApp(s){session=s;$('login').classList.add('hidden');$('app').classList.remove('hidden');$('logout').classList.remove('hidden');try{await loadInvoices()}catch(e){showStatus('Impossible de charger les factures : '+e.message,true)}}
+async function start(){const {data:{session:s}}=await sb.auth.getSession();if(s)await showApp(s);else{$('login').classList.remove('hidden');$('app').classList.add('hidden')}}
+$('loginBtn').onclick=async()=>{ $('loginMsg').textContent='Ouverture de la connexion Google…';const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{scopes:'https://www.googleapis.com/auth/drive.file',redirectTo:location.href,queryParams:{access_type:'offline',prompt:'consent'}}});if(error)$('loginMsg').textContent=error.message};
+$('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
+sb.auth.onAuthStateChange((_event,s)=>{if(s&&!session)showApp(s)});
+$('backBtn').onclick=()=>{$('folderPage').classList.add('hidden');$('home').classList.remove('hidden');currentFolder=null};
+function openModal(){ $('modal').classList.remove('hidden');$('uploadMsg').textContent='';$('pdfFile').value='';$('title').value='';$('provider').value='';$('amount').value='';$('date').value=new Date().toISOString().slice(0,10);$('category').value=currentFolder||'Autres'}
+function closeModal(){$('modal').classList.add('hidden')}
+$('addBtn').onclick=openModal;$('addInFolder').onclick=openModal;$('cancel').onclick=closeModal;
+$('category').innerHTML=CATEGORIES.map(c=>'<option>'+c+'</option>').join('');
+$('save').onclick=async()=>{
+ const file=$('pdfFile').files[0],title=$('title').value.trim()||file?.name||'Facture';
+ if(!file||file.type!=='application/pdf'){ $('uploadMsg').textContent='Choisis un fichier PDF.';return}
+ if(file.size>20*1024*1024){$('uploadMsg').textContent='Le PDF doit faire moins de 20 Mo.';return}
+ const token=session?.provider_token;if(!token){$('uploadMsg').textContent='Pour envoyer un PDF, reconnecte-toi avec Google afin d’autoriser l’accès à Drive.';return}
+ $('save').disabled=true;$('uploadMsg').textContent='Envoi du PDF dans Google Drive…';
+ try{
+  const metadata={name:file.name,mimeType:'application/pdf'};
+  const boundary='-------mesfactures'+Math.random().toString(16).slice(2);
+  const body=new Blob(['--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(metadata)+'\r\n--'+boundary+'\r\nContent-Type: application/pdf\r\n\r\n',file,'\r\n--'+boundary+'--']);
+  const response=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'multipart/related; boundary='+boundary},body});
+  const drive=await response.json();if(!response.ok)throw new Error(drive.error?.message||'Erreur Google Drive');
+  const {error}=await sb.from('invoices').insert({user_id:session.user.id,title,provider:$('provider').value.trim()||null,category:$('category').value,invoice_date:$('date').value||null,amount:$('amount').value?Number($('amount').value):null,currency:'EUR',file_name:file.name,mime_type:'application/pdf',drive_file_id:drive.id,drive_web_view_link:drive.webViewLink||('https://drive.google.com/file/d/'+drive.id+'/view')});
+  if(error)throw error;
+  await loadInvoices();closeModal();if(currentFolder)openFolder(currentFolder);showStatus('Facture enregistrée dans Google Drive et ajoutée à ton dossier.');
+ }catch(e){$('uploadMsg').textContent='Erreur : '+e.message}
+ finally{$('save').disabled=false}
+};
+start();
+</script>
+</body></html>

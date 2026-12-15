@@ -20,7 +20,7 @@ footer{text-align:center;color:#71909b;font-size:12px;padding:30px}
 @media(max-width:520px){header{padding:16px}.formrow{grid-template-columns:1fr}.invoice{align-items:flex-start}.invactions{flex-direction:column}.invactions button{padding:9px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-</head>
+<link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"></head>
 <body>
 <header><div class="brand"><div class="logo">€</div><div><h1>Mes Factures</h1><small>Mes documents, bien rangés</small></div></div><button id="logout" class="secondary hidden">Déconnexion</button></header>
 <main>
@@ -101,6 +101,6 @@ $('save').onclick=async()=>{
  }catch(e){$('uploadMsg').textContent='Erreur : '+e.message}
  finally{$('save').disabled=false}
 };
-start();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}\nstart();
 </script>
 </body></html>

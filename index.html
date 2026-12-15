@@ -121,7 +121,7 @@ main{max-width:1000px;padding:15px 14px 24px}
 .card.recent-metal{padding:0;overflow:hidden;border:2px solid #63727e;border-radius:22px;background:linear-gradient(145deg,#303d48,#101820);box-shadow:inset 0 1px 2px #fff5,0 7px 18px #0009}
 .recent-metal .cardhead{padding:15px 18px;margin:0;border-bottom:1px solid #65737d}.recent-metal .cardhead h2{font-size:19px}.recent-metal .record{padding:13px 16px;margin:0 12px;border-top:1px solid #63717c}.recent-metal .record:first-child{border-top:0}
 .record{align-items:center}.record h3{font-size:16px}.record p{font-size:13px}.photo-thumb{width:82px;height:70px;border-radius:10px}
-.bottom-nav{position:fixed;z-index:20;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,1fr);padding:7px max(8px,env(safe-area-inset-left)) calc(7px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#202c36,#050a10);border:1px solid #61717d;border-radius:20px 20px 0 0;box-shadow:0 -6px 22px #000b}
+.bottom-nav{position:fixed;z-index:20;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(6,1fr);padding:7px max(8px,env(safe-area-inset-left)) calc(7px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#202c36,#050a10);border:1px solid #61717d;border-radius:20px 20px 0 0;box-shadow:0 -6px 22px #000b}
 .navitem{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 2px;background:transparent;color:#dce5ec;border:0;border-right:1px solid #43515d;border-radius:0;font-size:11px;box-shadow:none}
 .navitem span{font-size:25px;line-height:1.2}.navitem.active{background:linear-gradient(180deg,#0d536b,#071927);border:1px solid #13ccef;border-radius:15px;color:#7ceaff;box-shadow:inset 0 0 14px #08c9ee44,0 0 10px #00bce755}
 .expense-total{font-size:44px;font-weight:800;color:#20d8f3;margin:10px 0}
@@ -704,7 +704,7 @@ document.getElementById("invoiceFolderView").addEventListener("click",async e=>{
 });
 
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.goto)));
-document.getElementById('vehicleSelect').addEventListener('change',e=>{currentId=e.target.value;render()});
+document.getElementById('vehicleSelect').addEventListener('change',e=>{currentId=e.target.value;openInvoiceFolder=null;render()});
 document.getElementById('addVehicleBtn').onclick=()=>{const make=prompt('Marque du véhicule ?');if(!make)return;const model=prompt('Modèle ?');if(!model)return;const v={id:crypto.randomUUID(),make,model,year:'',engine:'',plate:'',notes:'',records:[],reminders:[]};data.vehicles.push(v);currentId=v.id;persist()};
 document.getElementById('editVehicleBtn').onclick=()=>{const v=vehicle();if(!v)return;const make=prompt('Marque',v.make);if(make===null)return;const model=prompt('Modèle',v.model);if(model===null)return;const year=prompt('Année',v.year);if(year===null)return;const engine=prompt('Motorisation',v.engine);if(engine===null)return;const plate=prompt('Immatriculation (facultatif)',v.plate);if(plate===null)return;v.make=make;v.model=model;v.year=year;v.engine=engine;v.plate=plate;persist()};
 function resetRecord(){document.getElementById('recordForm').reset();document.getElementById('recordId').value='';document.getElementById('rDate').value=today();document.getElementById('formTitle').textContent='Nouvelle intervention';editingPhotos=[];showPhotoPreview()}

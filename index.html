@@ -446,6 +446,16 @@ body{background:radial-gradient(ellipse at 50% -18%,#182631 0%,#080e15 42%,#0205
 <div id="cloudConnected" class="hidden"><div class="status"><span class="dot ok"></span><span id="cloudUserLabel">Connecté</span></div><p id="cloudStatus" class="muted" style="font-size:13px">En attente de synchronisation…</p><div class="formactions" style="display:grid;grid-template-columns:1fr;gap:9px;margin:12px 0"><button class="secondary" id="verifyCloudBtn">Vérifier la sauvegarde en ligne</button><button class="secondary" id="restoreCloudBtn">Restaurer la sauvegarde en ligne</button><button class="secondary" id="sendLocalBtn">Envoyer les données de cet appareil vers Supabase</button></div><button class="secondary" id="cloudSignOut">Se déconnecter</button></div>
 <p id="cloudMessage" class="notice hidden" role="status"></p>
 </div>
+<div class="card"><div class="cardhead"><h2>🔔 Notifications des rappels</h2></div>
+<p class="muted" style="font-size:13px;line-height:1.6">Reçois tes rappels même lorsque Mon Entretien Auto est fermé. Les rappels avec une date sont envoyés à 8 h le jour prévu. Le kilométrage sera indiqué dans la notification s'il est renseigné.</p>
+<div class="formactions" style="display:grid;grid-template-columns:1fr;gap:9px">
+<button id="autoPushEnable">Activer les notifications</button>
+<button class="secondary hidden" id="autoPushTest">Envoyer une notification test</button>
+<button class="secondary hidden" id="autoPushDisable">Désactiver les notifications</button>
+</div>
+<p id="autoPushStatus" class="notice" role="status" aria-live="polite">Connecte-toi à la sauvegarde en ligne pour activer les notifications.</p>
+<p class="muted" style="font-size:11px;line-height:1.5">Important : un rappel défini uniquement par kilométrage ne peut pas se déclencher automatiquement. Il faut lui ajouter une date pour recevoir une alerte programmée.</p>
+</div>
 <div class="card"><div class="cardhead"><h2>Sauvegarde manuelle</h2></div><p class="muted" style="font-size:13px;line-height:1.6">Tu peux aussi conserver une copie sur ton ordinateur.</p><div class="formactions"><button class="secondary" id="exportBtn">Exporter mes données</button><label class="ghost" style="display:inline-flex;align-items:center;padding:10px 13px;border:1px solid var(--line);border-radius:12px;color:var(--turq2);cursor:pointer">Importer une sauvegarde<input id="importFile" type="file" accept="application/json" hidden></label></div></div>
 </section>
 <nav class="bottom-nav"><button class="navitem active" data-tab="overview"><span>⌂</span>Accueil</button><button class="navitem" data-tab="vehicles"><span>🚘</span>Mes véhicules</button><button class="navitem" data-tab="history"><span>🔧</span>Interventions</button><button class="navitem" data-tab="expenses"><span>▤</span>Dépenses</button><button class="navitem" data-tab="reminders"><span>♧</span>Rappels</button><button class="navitem" data-tab="backup"><span>☰</span>Plus</button></nav><div class="footer">Mon Entretien Auto · Tes données restent les tiennes</div>
@@ -480,7 +490,7 @@ function loadData(){
 const LOCAL_CHANGE_KEY='monEntretienAutoLocalChange_v1', LAST_SYNC_KEY='monEntretienAutoLastSync_v1';
 function persist(){try{localStorage.setItem(STORE,JSON.stringify(data));localStorage.setItem(LOCAL_CHANGE_KEY,String(Date.now()))}catch(e){alert('Le stockage de cet appareil est plein. Retire quelques photos puis réessaie.');return}render();queueCloudSave()}
 function cloudMessage(message,show=true){const el=document.getElementById('cloudMessage');el.textContent=message;el.classList.toggle('hidden',!show)}
-function setCloudUI(user){cloudUser=user;document.getElementById('cloudAuth').classList.toggle('hidden',!!user);document.getElementById('cloudConnected').classList.toggle('hidden',!user);const dot=document.getElementById('cloudConnectionDot'),label=document.getElementById('cloudConnectionLabel');dot.className='dot '+(user?'ok':'bad');label.textContent=user?'Connecté':'Déconnecté';if(user)document.getElementById('cloudUserLabel').textContent='Connecté : '+user.email;const home=document.getElementById('home-cloud-status');if(home){home.classList.toggle('online',!!user);home.classList.toggle('offline',!user);home.title=user?'Connecté à Supabase':'Déconnecté de Supabase';home.setAttribute('aria-label',home.title)}const homeLabel=document.getElementById('supabase-status-label');if(homeLabel)homeLabel.textContent=user?'Supabase connecté':'Supabase déconnecté';}
+function setCloudUI(user){cloudUser=user;document.getElementById('cloudAuth').classList.toggle('hidden',!!user);document.getElementById('cloudConnected').classList.toggle('hidden',!user);const dot=document.getElementById('cloudConnectionDot'),label=document.getElementById('cloudConnectionLabel');dot.className='dot '+(user?'ok':'bad');label.textContent=user?'Connecté':'Déconnecté';if(user)document.getElementById('cloudUserLabel').textContent='Connecté : '+user.email;const home=document.getElementById('home-cloud-status');if(home){home.classList.toggle('online',!!user);home.classList.toggle('offline',!user);home.title=user?'Connecté à Supabase':'Déconnecté de Supabase';home.setAttribute('aria-label',home.title)}const homeLabel=document.getElementById('supabase-status-label');if(homeLabel)homeLabel.textContent=user?'Supabase connecté':'Supabase déconnecté';if(user)restoreAutoPushSubscription();else setAutoPushUI('Connecte-toi à la sauvegarde en ligne pour activer les notifications.',false);}
 function queueCloudSave(){if(!cloudUser||applyingCloud)return;clearTimeout(cloudTimer);document.getElementById('cloudStatus').textContent='Modifications en attente…';cloudTimer=setTimeout(saveCloud,1200)}
 async function saveCloud(){if(!cloudUser||applyingCloud)return;document.getElementById('cloudStatus').textContent='Sauvegarde en cours…';const savedAt=new Date().toISOString();const {error}=await supabase.from('auto_backups').upsert({user_id:cloudUser.id,backup_data:data,updated_at:savedAt},{onConflict:'user_id'});if(error){document.getElementById('cloudStatus').textContent='Erreur de sauvegarde : '+error.message;return}localStorage.setItem(LAST_SYNC_KEY,String(Date.parse(savedAt)));localStorage.removeItem(LOCAL_CHANGE_KEY);document.getElementById('cloudStatus').textContent='Dernière sauvegarde : '+new Date(savedAt).toLocaleString('fr-FR')}
 async function syncAfterLogin(user){
@@ -587,6 +597,73 @@ document.getElementById('sendLocalBtn').onclick=async()=>{
 };
 document.getElementById('cloudSignOut').onclick=async()=>{await supabase.auth.signOut();setCloudUI(null);cloudMessage('Tu es déconnecté. Les données restent sur cet appareil.',false)}
 
+
+const AUTO_VAPID_PUBLIC_KEY='BFQkwiW3D_NC97nfWx8JQMQPtC3gyOik_zYg8WegU0cZTnzGbf3-mSMhTOlINEhrqVXNbJKSUjfyl0KnWXtACTM';
+function autoUrlBase64ToUint8Array(value){
+ const padding='='.repeat((4-value.length%4)%4);
+ const raw=atob((value+padding).replace(/-/g,'+').replace(/_/g,'/'));
+ return Uint8Array.from(raw,c=>c.charCodeAt(0));
+}
+function setAutoPushUI(message,active=false){
+ const status=document.getElementById('autoPushStatus');
+ if(status)status.textContent=message;
+ document.getElementById('autoPushEnable')?.classList.toggle('hidden',active);
+ document.getElementById('autoPushTest')?.classList.toggle('hidden',!active);
+ document.getElementById('autoPushDisable')?.classList.toggle('hidden',!active);
+}
+async function autoPushCall(action,extra={}){
+ const {data,error}=await supabase.functions.invoke('mon-entretien-auto-notifications',{body:{action,...extra}});
+ if(error)throw error;
+ if(data?.error)throw new Error(data.error);
+ return data;
+}
+async function restoreAutoPushSubscription(){
+ if(!cloudUser){setAutoPushUI('Connecte-toi à la sauvegarde en ligne pour activer les notifications.',false);return}
+ if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
+  setAutoPushUI('Les notifications Push ne sont pas prises en charge par ce navigateur.',false);return
+ }
+ if(Notification.permission!=='granted'){
+  setAutoPushUI('Appuie sur « Activer les notifications » et autorise les notifications sur ton téléphone.',false);return
+ }
+ try{
+  const registration=await navigator.serviceWorker.register('./sw.js?v=21',{updateViaCache:'none'});
+  await registration.update();
+  const subscription=await registration.pushManager.getSubscription();
+  if(!subscription){setAutoPushUI('Aucun abonnement sur cet appareil. Appuie sur Activer les notifications.',false);return}
+  await autoPushCall('subscribe',{subscription:subscription.toJSON()});
+  setAutoPushUI('✅ Notifications activées sur cet appareil. Les rappels datés seront envoyés à 8 h.',true);
+ }catch(error){console.error(error);setAutoPushUI('Impossible de restaurer les notifications : '+error.message,false)}
+}
+document.getElementById('autoPushEnable').onclick=async()=>{
+ if(!cloudUser){setAutoPushUI('Connecte-toi d’abord à la sauvegarde en ligne.',false);return}
+ if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){setAutoPushUI('Ce navigateur ne prend pas en charge les notifications Push.',false);return}
+ try{
+  setAutoPushUI('Activation des notifications…',false);
+  const permission=await Notification.requestPermission();
+  if(permission!=='granted')throw new Error('Autorisation des notifications refusée. Autorise-les dans les paramètres du navigateur.');
+  const registration=await navigator.serviceWorker.register('./sw.js?v=21',{updateViaCache:'none'});
+  await registration.update();
+  let subscription=await registration.pushManager.getSubscription();
+  if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:autoUrlBase64ToUint8Array(AUTO_VAPID_PUBLIC_KEY)});
+  await autoPushCall('subscribe',{subscription:subscription.toJSON()});
+  const test=await autoPushCall('test');
+  if(!test.success)throw new Error('Abonnement enregistré, mais la notification test n’a pas été envoyée.');
+  setAutoPushUI('✅ Notifications activées ! Une notification test vient d’être envoyée.',true);
+ }catch(error){console.error(error);setAutoPushUI('Activation impossible : '+error.message,false)}
+};
+document.getElementById('autoPushTest').onclick=async()=>{
+ try{setAutoPushUI('Envoi de la notification test…',true);const result=await autoPushCall('test');if(!result.success)throw new Error('Aucune notification envoyée.');setAutoPushUI('✅ Notification test envoyée.',true)}
+ catch(error){setAutoPushUI('Échec du test : '+error.message,true)}
+};
+document.getElementById('autoPushDisable').onclick=async()=>{
+ try{
+  const registration=await navigator.serviceWorker.getRegistration();
+  const subscription=await registration?.pushManager.getSubscription();
+  if(subscription){await autoPushCall('unsubscribe',{endpoint:subscription.endpoint});await subscription.unsubscribe()}
+  setAutoPushUI('Notifications désactivées sur cet appareil.',false);
+ }catch(error){setAutoPushUI('Désactivation impossible : '+error.message,true)}
+};
+
 supabase.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){document.getElementById('cloudAuth').classList.add('hidden');document.getElementById('cloudConnected').classList.add('hidden');document.getElementById('cloudRecovery').classList.remove('hidden');cloudMessage('Lien de récupération reconnu. Choisis maintenant ton nouveau mot de passe.')}});
 document.getElementById('cloudSavePassword').onclick=async()=>{const password=document.getElementById('cloudNewPassword').value,confirmPassword=document.getElementById('cloudConfirmPassword').value;if(password.length<6){cloudMessage('Le nouveau mot de passe doit contenir au moins 6 caractères.');return}if(password!==confirmPassword){cloudMessage('Les deux mots de passe ne correspondent pas.');return}const {data:result,error}=await supabase.auth.updateUser({password});if(error){cloudMessage('Impossible de modifier le mot de passe : '+error.message);return}document.getElementById('cloudRecovery').classList.add('hidden');document.getElementById('cloudNewPassword').value='';document.getElementById('cloudConfirmPassword').value='';await syncAfterLogin(result.user);cloudMessage('Mot de passe modifié avec succès.',false)};
 supabase.auth.getSession().then(({data:{session}})=>{if(session?.user)syncAfterLogin(session.user);else setCloudUI(null)});
@@ -639,7 +716,7 @@ document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stri
 document.getElementById('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.vehicles))throw Error('format');if(confirm('Remplacer les données de cet appareil par cette sauvegarde ?')){data=d;currentId=data.vehicles[0]?.id||null;persist()}}catch(err){alert('Fichier de sauvegarde invalide.')}e.target.value=''};
 document.getElementById('rDate').value=today();render();
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=20',{updateViaCache:'none'}).then(reg=>reg.update()).catch(console.error));}</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=21',{updateViaCache:'none'}).then(reg=>reg.update()).catch(console.error));}</script>
 <script>
 (()=>{const el=document.getElementById('nas-status-indicator');if(!el)return;
 const url='https://wimxwebgokzqmnsdukkm.supabase.co/functions/v1/nas-status';

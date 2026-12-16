@@ -101,6 +101,7 @@ $('save').onclick=async()=>{
  }catch(e){$('uploadMsg').textContent='Erreur : '+e.message}
  finally{$('save').disabled=false}
 };
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}\nstart();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+start();
 </script>
 </body></html>

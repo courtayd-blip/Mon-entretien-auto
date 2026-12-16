@@ -405,7 +405,24 @@ body{background:radial-gradient(ellipse at 50% -18%,#182631 0%,#080e15 42%,#0205
 .nas-status-dot{width:13px;height:13px;border-radius:50%;display:block;background:#ef4444;box-shadow:0 0 0 4px #ef444422}
 .nas-status-indicator.online .nas-status-dot{background:#22c55e;box-shadow:0 0 0 4px #22c55e25}
 .connection-caption{font-size:11px;font-weight:650;white-space:nowrap;opacity:.82;margin-right:8px}@media(max-width:430px){.connection-caption{font-size:10px;margin-right:3px}}
-</style></head>
+</style><style id="shared-lagoon-finish">
+:root{--bg:#061326;--panel:#10243e;--panel2:#17344d;--line:#31536c;--text:#edf7ff;--muted:#a9bfd2;--turq:#20c7c3;--turq2:#8af0df}
+html{color-scheme:dark;scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 12% -8%,#0b5861 0,transparent 36%),radial-gradient(ellipse at 100% 20%,#123b61 0,transparent 42%),linear-gradient(155deg,#061326,#071b2c 60%,#061326)!important;color:var(--text)}
+header{background:linear-gradient(125deg,#062b3c,#07545d 58%,#087f83);border:1px solid #287b7d;border-radius:0 0 26px 26px;box-shadow:0 12px 32px #0008,inset 0 1px 0 #ffffff20}
+.logo{background:linear-gradient(145deg,#a5f2e7,#20b8b2 65%,#087f83);border:1px solid #6be4db;color:#06242c;box-shadow:0 8px 22px #00bcae44,inset 0 1px 0 #ffffff70}
+.stat,.card{background:linear-gradient(150deg,#17344d 0%,#10283f 55%,#0c2036 100%);border:1px solid #31536c;border-radius:21px;box-shadow:0 10px 28px #0007,inset 0 1px 0 #ffffff14}
+.tab{background:linear-gradient(145deg,#17344d,#10283e);border:1px solid #31546c;border-radius:14px}
+.tab.active{background:linear-gradient(135deg,#087f83,#20b8b2);border-color:#42d7cc;color:#fff;box-shadow:0 7px 20px #00a99b44,inset 0 1px 0 #ffffff45}
+button{border-radius:14px;box-shadow:0 6px 16px #00a99b25,inset 0 1px 0 #ffffff35}
+button.secondary,button.ghost{background:linear-gradient(145deg,#173b50,#10283e);border:1px solid #315b70;color:#c8f3ef}
+select,input,textarea{background:#091b30;border-color:#355671;border-radius:13px}
+.bottom-nav{background:#07172bee;border-top:1px solid #31536c;box-shadow:0 -8px 24px #0005}
+.bottom-nav button{background:transparent;box-shadow:none;color:#a9bfd2}
+.bottom-nav button.active{color:#66e8df}
+@media(prefers-reduced-motion:no-preference){.card,.stat,.tab,button{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}.card:hover,.stat:hover{box-shadow:0 14px 32px #0008,inset 0 1px 0 #ffffff1c}.tab:active,button:active{transform:scale(.985)}}
+</style>
+</head>
 <body>
 <header class="apphead"><div class="brand"><div class="brandmark">⌁</div><div><h1>Mon Entretien <span>Auto</span></h1><p>Suivez · Gérez · Roulez serein</p></div><button class="gear" data-tab="backup" aria-label="Paramètres">⚙</button></div></header>
 <main>

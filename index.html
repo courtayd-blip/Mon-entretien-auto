@@ -645,7 +645,7 @@ async function restoreAutoPushSubscription(){
   setAutoPushUI('Appuie sur « Activer les notifications » et autorise les notifications sur ton téléphone.',false);return
  }
  try{
-  const registration=await navigator.serviceWorker.register('./sw.js?v=22',{updateViaCache:'none'});
+  const registration=await navigator.serviceWorker.register('./sw.js?v=23',{updateViaCache:'none'});
   await registration.update();
   const subscription=await registration.pushManager.getSubscription();
   if(!subscription){setAutoPushUI('Aucun abonnement sur cet appareil. Appuie sur Activer les notifications.',false);return}
@@ -660,7 +660,7 @@ document.getElementById('autoPushEnable').onclick=async()=>{
   setAutoPushUI('Activation des notifications…',false);
   const permission=await Notification.requestPermission();
   if(permission!=='granted')throw new Error('Autorisation des notifications refusée. Autorise-les dans les paramètres du navigateur.');
-  const registration=await navigator.serviceWorker.register('./sw.js?v=22',{updateViaCache:'none'});
+  const registration=await navigator.serviceWorker.register('./sw.js?v=23',{updateViaCache:'none'});
   await registration.update();
   let subscription=await registration.pushManager.getSubscription();
   if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:autoUrlBase64ToUint8Array(AUTO_VAPID_PUBLIC_KEY)});
@@ -746,7 +746,7 @@ document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stri
 document.getElementById('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.vehicles))throw Error('format');if(confirm('Remplacer les données de cet appareil par cette sauvegarde ?')){data=d;currentId=data.vehicles[0]?.id||null;persist()}}catch(err){alert('Fichier de sauvegarde invalide.')}e.target.value=''};
 document.getElementById('rDate').value=today();render();
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=22',{updateViaCache:'none'}).then(reg=>reg.update()).catch(console.error));}</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=23',{updateViaCache:'none'}).then(reg=>reg.update()).catch(console.error));}</script>
 <script>
 (()=>{const el=document.getElementById('nas-status-indicator');if(!el)return;
 const url='https://wimxwebgokzqmnsdukkm.supabase.co/functions/v1/nas-status';

@@ -736,4 +736,14 @@ const url='https://wimxwebgokzqmnsdukkm.supabase.co/functions/v1/nas-status';
 async function refreshNasStatus(){try{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error('status');const s=await r.json();const online=s.online===true;el.classList.toggle('online',online);el.classList.toggle('offline',!online);const label=online?'NAS connecté':'NAS déconnecté';el.title=label;el.setAttribute('aria-label',label);const text=document.getElementById('nas-status-label');if(text)text.textContent=label}catch(e){el.classList.remove('online');el.classList.add('offline');el.title='NAS indisponible';el.setAttribute('aria-label','NAS indisponible');const text=document.getElementById('nas-status-label');if(text)text.textContent='NAS indisponible'}}
 refreshNasStatus();setInterval(refreshNasStatus,10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshNasStatus()});
 })();
-</script></body></html>
+</script>
+<script id="app-tab-back-navigation">
+(()=>{
+ const active=()=>(document.querySelector('main > section:not(.hidden)')?.id||'home');
+ let current=active(),restoring=false;
+ history.replaceState({...history.state,appTab:current},'',location.href);
+ document.addEventListener('click',()=>{setTimeout(()=>{const next=active();if(!restoring&&next&&next!==current){current=next;history.pushState({...history.state,appTab:next},'',location.href)}},0)});
+ window.addEventListener('popstate',event=>{const id=event.state?.appTab;if(!id||id===current)return;restoring=true;try{const b=document.querySelector('[data-tab="'+CSS.escape(id)+'"],[data-goto="'+CSS.escape(id)+'"]');if(b)b.click();current=active()}finally{setTimeout(()=>{restoring=false;current=active()},30)}});
+})();
+</script>
+</body></html>

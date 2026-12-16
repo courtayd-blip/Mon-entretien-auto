@@ -422,6 +422,24 @@ select,input,textarea{background:#091b30;border-color:#355671;border-radius:13px
 .bottom-nav button.active{color:#66e8df}
 @media(prefers-reduced-motion:no-preference){.card,.stat,.tab,button{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}.card:hover,.stat:hover{box-shadow:0 14px 32px #0008,inset 0 1px 0 #ffffff1c}.tab:active,button:active{transform:scale(.985)}}
 </style>
+<style id="lagoon-depth-v2">
+/* Relief renforcé : surfaces lumineuses, volume et profondeur */
+:root{--depth-edge:#55ddd3;--depth-glow:#16cfc0;--depth-shadow:0 18px 38px #0009,0 5px 14px #0006,inset 0 1px 0 #ffffff35}
+body{background-image:radial-gradient(ellipse at 8% 0%,#087f8370 0,transparent 34%),radial-gradient(ellipse at 94% 18%,#17628b55 0,transparent 38%),radial-gradient(ellipse at 50% 100%,#073c4a66 0,transparent 46%),linear-gradient(155deg,#050f20 0%,#091d32 48%,#061326 100%)!important;background-attachment:fixed}
+header,.hero{position:relative;overflow:hidden;border:1px solid #50d7d0!important;background:linear-gradient(128deg,#073746 0%,#08656b 48%,#087f83 100%)!important;box-shadow:0 18px 38px #0009,inset 0 2px 0 #ffffff40,inset 0 -3px 12px #001c2b80!important}
+header:after,.hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,#ffffff22 0%,transparent 24%,transparent 70%,#55e9dd18 100%);border-radius:inherit}
+.panel,.stat,.card,.meter,.chart-card,.vehicle-card,.reminder-card,.summary-card,.tile,.app-card{position:relative;overflow:hidden;border:1px solid #3c7286!important;border-top-color:#69dcd5!important;background:linear-gradient(145deg,#1b3d56 0%,#15334c 36%,#0d263e 72%,#0a1e34 100%)!important;box-shadow:0 17px 34px #0009,0 5px 12px #0006,inset 0 2px 0 #ffffff20,inset 0 -2px 8px #00101e99!important}
+.panel:before,.stat:before,.card:before,.meter:before,.chart-card:before,.vehicle-card:before,.reminder-card:before,.summary-card:before,.tile:before,.app-card:before{content:"";position:absolute;left:1px;right:1px;top:1px;height:42%;pointer-events:none;border-radius:inherit;background:linear-gradient(180deg,#ffffff12,transparent 90%);opacity:.85}
+.stat,.meter{box-shadow:0 13px 28px #0009,inset 0 2px 0 #ffffff25,inset 0 -3px 8px #00101e99!important}
+button,.btn,.tab,nav button,.tabs button{border:1px solid #39788a!important;background:linear-gradient(150deg,#21475d 0%,#14354d 58%,#0c293f 100%)!important;color:#e8fbff!important;box-shadow:0 8px 18px #0006,inset 0 2px 0 #ffffff25,inset 0 -2px 5px #00101e88!important;text-shadow:0 1px 1px #00121d}
+button.active,.btn.primary,.tab.active,nav button.active,.tabs button.active{border-color:#75f0e5!important;background:linear-gradient(135deg,#0b9996 0%,#18bcb4 52%,#087f83 100%)!important;color:#fff!important;box-shadow:0 9px 22px #00c8bb55,inset 0 2px 0 #ffffff55,inset 0 -3px 7px #005c61!important}
+input,select,textarea,.field input,.field select{background:linear-gradient(145deg,#07182a,#0c2338)!important;border:1px solid #3b7186!important;box-shadow:inset 0 3px 8px #0007,inset 0 1px 0 #ffffff12!important;color:#f2fbff!important}
+input:focus,select:focus,textarea:focus{border-color:#62e8df!important;box-shadow:0 0 0 3px #36d6c344,inset 0 3px 8px #0007!important}
+.progress,.progress-track{background:#071a2b!important;box-shadow:inset 0 2px 5px #0009}
+.progress i,.progress-bar{background:linear-gradient(90deg,#087f83,#20c7c3,#a5f2e7)!important;box-shadow:0 0 12px #20c7c377}
+.bottom,.bottom-nav{background:linear-gradient(180deg,#102b40f5,#061326fa)!important;border-top:1px solid #39788a!important;box-shadow:0 -10px 28px #0008,inset 0 1px 0 #ffffff15!important;backdrop-filter:blur(16px)}
+@media(prefers-reduced-motion:no-preference){.panel,.stat,.card,.meter,.chart-card,.vehicle-card,.reminder-card,.summary-card,.tile,.app-card,button,.btn,.tab,nav button,.tabs button{transition:transform .22s ease,box-shadow .22s ease,filter .22s ease}.panel:active,.card:active,.meter:active,.tile:active{transform:translateY(1px) scale(.995)}button:active,.btn:active,.tab:active{transform:translateY(1px) scale(.98)}}
+</style>
 </head>
 <body>
 <header class="apphead"><div class="brand"><div class="brandmark">⌁</div><div><h1>Mon Entretien <span>Auto</span></h1><p>Suivez · Gérez · Roulez serein</p></div><button class="gear" data-tab="backup" aria-label="Paramètres">⚙</button></div></header>
@@ -645,7 +663,7 @@ async function restoreAutoPushSubscription(){
   setAutoPushUI('Appuie sur « Activer les notifications » et autorise les notifications sur ton téléphone.',false);return
  }
  try{
-  const registration=await navigator.serviceWorker.register('./sw.js?v=23',{updateViaCache:'none'});
+  const registration=await navigator.serviceWorker.register('./sw.js?v=24',{updateViaCache:'none'});
   await registration.update();
   const subscription=await registration.pushManager.getSubscription();
   if(!subscription){setAutoPushUI('Aucun abonnement sur cet appareil. Appuie sur Activer les notifications.',false);return}
@@ -660,7 +678,7 @@ document.getElementById('autoPushEnable').onclick=async()=>{
   setAutoPushUI('Activation des notifications…',false);
   const permission=await Notification.requestPermission();
   if(permission!=='granted')throw new Error('Autorisation des notifications refusée. Autorise-les dans les paramètres du navigateur.');
-  const registration=await navigator.serviceWorker.register('./sw.js?v=23',{updateViaCache:'none'});
+  const registration=await navigator.serviceWorker.register('./sw.js?v=24',{updateViaCache:'none'});
   await registration.update();
   let subscription=await registration.pushManager.getSubscription();
   if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:autoUrlBase64ToUint8Array(AUTO_VAPID_PUBLIC_KEY)});
@@ -746,7 +764,7 @@ document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stri
 document.getElementById('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.vehicles))throw Error('format');if(confirm('Remplacer les données de cet appareil par cette sauvegarde ?')){data=d;currentId=data.vehicles[0]?.id||null;persist()}}catch(err){alert('Fichier de sauvegarde invalide.')}e.target.value=''};
 document.getElementById('rDate').value=today();render();
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=23',{updateViaCache:'none'}).then(reg=>reg.update()).catch(console.error));}</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=24',{updateViaCache:'none'}).then(reg=>reg.update()).catch(console.error));}</script>
 <script>
 (()=>{const el=document.getElementById('nas-status-indicator');if(!el)return;
 const url='https://wimxwebgokzqmnsdukkm.supabase.co/functions/v1/nas-status';

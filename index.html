@@ -628,7 +628,7 @@ async function restoreAutoPushSubscription(){
   setAutoPushUI('Appuie sur « Activer les notifications » et autorise les notifications sur ton téléphone.',false);return
  }
  try{
-  const registration=await navigator.serviceWorker.register('./sw.js?v=21',{updateViaCache:'none'});
+  const registration=await navigator.serviceWorker.register('./sw.js?v=22',{updateViaCache:'none'});
   await registration.update();
   const subscription=await registration.pushManager.getSubscription();
   if(!subscription){setAutoPushUI('Aucun abonnement sur cet appareil. Appuie sur Activer les notifications.',false);return}
@@ -643,7 +643,7 @@ document.getElementById('autoPushEnable').onclick=async()=>{
   setAutoPushUI('Activation des notifications…',false);
   const permission=await Notification.requestPermission();
   if(permission!=='granted')throw new Error('Autorisation des notifications refusée. Autorise-les dans les paramètres du navigateur.');
-  const registration=await navigator.serviceWorker.register('./sw.js?v=21',{updateViaCache:'none'});
+  const registration=await navigator.serviceWorker.register('./sw.js?v=22',{updateViaCache:'none'});
   await registration.update();
   let subscription=await registration.pushManager.getSubscription();
   if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:autoUrlBase64ToUint8Array(AUTO_VAPID_PUBLIC_KEY)});
@@ -675,6 +675,18 @@ function openPhoto(data){const w=window.open();if(w){w.document.write('<title>Ph
 function vehicle(){return data.vehicles.find(v=>v.id===currentId)||data.vehicles[0]}
 function render(){const v=vehicle();const sel=document.getElementById('vehicleSelect');sel.innerHTML=data.vehicles.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.make+' '+x.model)+'</option>').join('');if(v){sel.value=v.id;document.getElementById('heroName').textContent=v.make+' '+v.model;document.querySelector('.caricon').innerHTML=v.photo?'<img class="vehicle-photo" src="'+v.photo+'" alt="Photo du véhicule">':defaultCarVisual;document.querySelector('.hero-photo').classList.toggle('has-photo',!!v.photo);document.getElementById('heroDetails').textContent=[v.engine,v.year].filter(Boolean).join(' · ')||'Informations du véhicule';document.getElementById('heroEngine').textContent=v.engine||'À renseigner';const heroKms=v.records.map(r=>Number(r.km)).filter(n=>n>0);document.getElementById('heroKm').textContent=heroKms.length?Math.max(...heroKms).toLocaleString('fr-FR')+' km':'À renseigner';document.getElementById('vehicleChips').innerHTML=[v.plate?'Immatriculation : '+v.plate:'',v.notes].filter(Boolean).map(x=>'<span class="chip">'+esc(x)+'</span>').join('');const records=[...v.records].sort((a,b)=>(b.date||'').localeCompare(a.date||''));document.getElementById('statCount').textContent=v.records.length;const totalCost=v.records.reduce((s,r)=>s+Number(r.price||0),0);document.getElementById('statCost').textContent=money(totalCost);document.getElementById('overviewCost').textContent=money(totalCost);document.getElementById('expenseTotal').textContent=money(totalCost);document.getElementById('expenseList').innerHTML=[...v.records].filter(r=>Number(r.price||0)>0).sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(recordHtml).join('')||'<div class="empty">Aucune dépense enregistrée.</div>';const kms=v.records.map(r=>Number(r.km)).filter(n=>n>0);document.getElementById('statKm').textContent=kms.length?Math.max(...kms).toLocaleString('fr-FR')+' km':'—';const upcoming=[...v.reminders].sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'))[0];document.getElementById('nextReminderTitle').textContent=upcoming?.title||'Aucun rappel';document.getElementById('nextReminderDetail').textContent=upcoming?(upcoming.date?new Date(upcoming.date+'T12:00:00').toLocaleDateString('fr-FR'):'Date à définir')+(upcoming.km?' · '+Number(upcoming.km).toLocaleString('fr-FR')+' km':''):'Programme ton prochain entretien';document.getElementById('recentList').innerHTML=records.length?records.slice(0,3).map(recordHtml).join(''):'<div class="empty">Aucune intervention pour le moment.</div>';document.getElementById('historyList').innerHTML=records.length?records.map(recordHtml).join(''):'<div class="empty">Ton historique apparaîtra ici.</div>';document.getElementById('reminderList').innerHTML=v.reminders.length?[...v.reminders].sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')).map((r,i)=>'<div class="reminder"><div style="display:flex;justify-content:space-between;gap:10px"><strong>'+esc(r.title)+'</strong><button class="danger" style="padding:5px 9px" data-delrem="'+esc(r.id)+'">Supprimer</button></div><p>'+(r.date?'Date : '+new Date(r.date+'T12:00:00').toLocaleDateString('fr-FR'):'Date non définie')+(r.km?' · '+Number(r.km).toLocaleString('fr-FR')+' km':'')+'</p></div>').join(''):'<div class="empty">Aucun rappel programmé.</div>';}else{document.getElementById('heroName').textContent='Aucun véhicule';document.getElementById('heroDetails').textContent='Ajoute ton premier véhicule';}}
 function recordHtml(r){return '<div class="record"><div><h3>'+esc(r.title)+'</h3><p>'+ (r.date?new Date(r.date+'T12:00:00').toLocaleDateString('fr-FR'):'Date inconnue')+(r.km?' · '+Number(r.km).toLocaleString('fr-FR')+' km':'')+(r.garage?' · '+esc(r.garage):'')+'</p>'+(r.notes?'<p>'+esc(r.notes)+'</p>':'')+(r.photos?.length?'<div class="photo-grid">'+r.photos.map((p,i)=>'<img class="photo-thumb" src="'+p.data+'" alt="Photo facture" data-viewrecordphoto="'+esc(r.id)+'" data-index="'+i+'">').join('')+'</div>':'')+'<div class="formactions"><button class="ghost" style="padding:6px 9px;font-size:12px" data-edit="'+esc(r.id)+'">Modifier</button><button class="danger" style="padding:6px 9px;font-size:12px" data-del="'+esc(r.id)+'">Supprimer</button></div></div><div class="price">'+(r.price!==''?money(r.price):'—')+'</div></div>'}
+function showTab(tabId){
+ const target=document.getElementById(tabId);
+ if(!target)return false;
+ document.querySelectorAll('main > section').forEach(section=>section.classList.toggle('hidden',section.id!==tabId));
+ document.querySelectorAll('[data-tab]').forEach(button=>{
+  const active=button.dataset.tab===tabId;
+  button.classList.toggle('active',active);
+  button.setAttribute('aria-current',active?'page':'false');
+ });
+ window.scrollTo({top:0,behavior:'smooth'});
+ return true;
+}
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.goto)));
 document.getElementById('vehicleSelect').addEventListener('change',e=>{currentId=e.target.value;render()});
 document.getElementById('addVehicleBtn').onclick=()=>{const make=prompt('Marque du véhicule ?');if(!make)return;const model=prompt('Modèle ?');if(!model)return;const v={id:crypto.randomUUID(),make,model,year:'',engine:'',plate:'',notes:'',records:[],reminders:[]};data.vehicles.push(v);currentId=v.id;persist()};
@@ -717,7 +729,7 @@ document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stri
 document.getElementById('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.vehicles))throw Error('format');if(confirm('Remplacer les données de cet appareil par cette sauvegarde ?')){data=d;currentId=data.vehicles[0]?.id||null;persist()}}catch(err){alert('Fichier de sauvegarde invalide.')}e.target.value=''};
 document.getElementById('rDate').value=today();render();
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=21',{updateViaCache:'none'}).then(reg=>reg.update()).catch(console.error));}</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=22',{updateViaCache:'none'}).then(reg=>reg.update()).catch(console.error));}</script>
 <script>
 (()=>{const el=document.getElementById('nas-status-indicator');if(!el)return;
 const url='https://wimxwebgokzqmnsdukkm.supabase.co/functions/v1/nas-status';

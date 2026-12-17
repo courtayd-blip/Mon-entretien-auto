@@ -500,7 +500,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const SUPABASE_URL='https://wimxwebgokzqmnsdukkm.supabase.co';
 const SUPABASE_KEY='sb_publishable__OBYbGkI-M5tjjjZ8zP6fA_IYORHKmV';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
-let cloudUser=null, cloudTimer=null, applyingCloud=false;
+let cloudUser=null, cloudTimer=null, applyingCloud=false, cloudSaveBusy=false;
 const STORE='monEntretienAuto_v1';
 const defaultCarVisual=document.querySelector('.caricon').innerHTML;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -529,7 +529,31 @@ function persist(){try{localStorage.setItem(STORE,JSON.stringify(data));localSto
 function cloudMessage(message,show=true){const el=document.getElementById('cloudMessage');el.textContent=message;el.classList.toggle('hidden',!show)}
 function setCloudUI(user){cloudUser=user;document.getElementById('cloudAuth').classList.toggle('hidden',!!user);document.getElementById('cloudConnected').classList.toggle('hidden',!user);const dot=document.getElementById('cloudConnectionDot'),label=document.getElementById('cloudConnectionLabel');dot.className='dot '+(user?'ok':'bad');label.textContent=user?'Connecté':'Déconnecté';if(user)document.getElementById('cloudUserLabel').textContent='Connecté : '+user.email;const home=document.getElementById('home-cloud-status');if(home){home.classList.toggle('online',!!user);home.classList.toggle('offline',!user);home.title=user?'Connecté à Supabase':'Déconnecté de Supabase';home.setAttribute('aria-label',home.title)}const homeLabel=document.getElementById('supabase-status-label');if(homeLabel)homeLabel.textContent=user?'Supabase connecté':'Supabase déconnecté';if(user)restoreAutoPushSubscription();else setAutoPushUI('Connecte-toi à la sauvegarde en ligne pour activer les notifications.',false);}
 function queueCloudSave(){if(!cloudUser||applyingCloud)return;clearTimeout(cloudTimer);document.getElementById('cloudStatus').textContent='Modifications en attente…';cloudTimer=setTimeout(saveCloud,1200)}
-async function saveCloud(){if(!cloudUser||applyingCloud)return;document.getElementById('cloudStatus').textContent='Sauvegarde en cours…';const savedAt=new Date().toISOString();const {error}=await supabase.from('auto_backups').upsert({user_id:cloudUser.id,backup_data:data,updated_at:savedAt},{onConflict:'user_id'});if(error){document.getElementById('cloudStatus').textContent='Erreur de sauvegarde : '+error.message;return}localStorage.setItem(LAST_SYNC_KEY,String(Date.parse(savedAt)));localStorage.removeItem(LOCAL_CHANGE_KEY);document.getElementById('cloudStatus').textContent='Dernière sauvegarde : '+new Date(savedAt).toLocaleString('fr-FR')}
+async function saveCloud(){
+ if(!cloudUser||applyingCloud||cloudSaveBusy)return;
+ cloudSaveBusy=true;
+ const userId=cloudUser.id;
+ const pendingAt=localStorage.getItem(LOCAL_CHANGE_KEY);
+ const savedAt=new Date().toISOString();
+ const snapshot=JSON.parse(JSON.stringify(data));
+ document.getElementById('cloudStatus').textContent='Sauvegarde en cours…';
+ try{
+  const {error}=await supabase.from('auto_backups').upsert({user_id:userId,backup_data:snapshot,updated_at:savedAt},{onConflict:'user_id'});
+  if(error)throw error;
+  localStorage.setItem(LAST_SYNC_KEY,String(Date.parse(savedAt)));
+  if(localStorage.getItem(LOCAL_CHANGE_KEY)===pendingAt)localStorage.removeItem(LOCAL_CHANGE_KEY);
+  document.getElementById('cloudStatus').textContent='Dernière sauvegarde confirmée : '+new Date(savedAt).toLocaleString('fr-FR');
+ }catch(error){
+  console.error('Sauvegarde Supabase impossible',error);
+  document.getElementById('cloudStatus').textContent='Échec de la sauvegarde : '+(error.message||'connexion indisponible')+'. Les données restent sur cet appareil.';
+ }finally{
+  cloudSaveBusy=false;
+  if(cloudUser?.id===userId&&localStorage.getItem(LOCAL_CHANGE_KEY)!==null){
+   clearTimeout(cloudTimer);
+   cloudTimer=setTimeout(saveCloud,1800);
+  }
+ }
+}
 async function syncAfterLogin(user){
  setCloudUI(user);
  cloudMessage('Vérification de la synchronisation…');

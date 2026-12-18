@@ -73,7 +73,29 @@ function openFolder(cat){currentFolder=cat;$('home').classList.add('hidden');$('
  $('invoiceList').querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{const r=rows.find(x=>x.id===b.dataset.open);window.open(driveLink(r),'_blank','noopener')}));
 }
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function loadInvoices(){const {data,error}=await sb.from('invoices').select('*').order('created_at',{ascending:false});if(error)throw error;invoices=data||[];renderFolders()}
+async function checkDriveFile(row,token){
+ const response=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(row.drive_file_id)+'?fields=id,trashed',{headers:{Authorization:'Bearer '+token}});
+ if(response.status===404)return false;
+ if(!response.ok)return null;
+ const file=await response.json();
+ return file.trashed?false:true;
+}
+async function loadInvoices(){
+ const {data,error}=await sb.from('invoices').select('*').order('created_at',{ascending:false});
+ if(error)throw error;
+ let rows=data||[];
+ const token=session?.provider_token;
+ if(token){
+  const checks=await Promise.all(rows.filter(r=>r.drive_file_id).map(async row=>({row,exists:await checkDriveFile(row,token)})));
+  for(const item of checks){
+   if(item.exists!==false)continue;
+   const {error:deleteError}=await sb.from('invoices').delete().eq('id',item.row.id).eq('user_id',session.user.id);
+   if(!deleteError)rows=rows.filter(r=>r.id!==item.row.id);
+  }
+ }
+ invoices=rows;
+ renderFolders();
+}
 async function showApp(s){session=s;$('login').classList.add('hidden');$('app').classList.remove('hidden');$('logout').classList.remove('hidden');try{await loadInvoices()}catch(e){showStatus('Impossible de charger les factures : '+e.message,true)}}
 async function start(){const {data:{session:s}}=await sb.auth.getSession();if(s)await showApp(s);else{$('login').classList.remove('hidden');$('app').classList.add('hidden')}}
 $('loginBtn').onclick=async()=>{ $('loginMsg').textContent='Ouverture de la connexion Google…';const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{scopes:'https://www.googleapis.com/auth/drive.file',redirectTo:location.href,queryParams:{access_type:'offline',prompt:'consent'}}});if(error)$('loginMsg').textContent=error.message};
@@ -102,7 +124,7 @@ $('save').onclick=async()=>{
  }catch(e){$('uploadMsg').textContent='Erreur : '+e.message}
  finally{$('save').disabled=false}
 };
-if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=4',{updateViaCache:'none'});await reg.update()}catch(e){}});}
+if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=5',{updateViaCache:'none'});await reg.update()}catch(e){}});}
 start();
 </script>
 </body></html>

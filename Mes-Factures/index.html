@@ -46,9 +46,8 @@ footer{text-align:center;color:#71909b;font-size:12px;padding:30px}
 </main>
 <footer>Mes Factures · Stockage des PDF sur Google Drive</footer>
 <div id="modal" class="modal hidden"><div class="dialog"><h2>Ajouter une facture</h2><p class="muted" style="margin-top:0">Le PDF sera envoyé dans ton Google Drive.</p>
-<label for="title">Nom de la facture</label><input id="title" placeholder="Ex. Facture électricité décembre">
-<div class="formrow"><div><label for="category">Dossier</label><select id="category"></select></div><div><label for="date">Date</label><input id="date" type="date"></div></div>
-<div class="formrow"><div><label for="provider">Fournisseur (facultatif)</label><input id="provider" placeholder="EDF, Orange…"></div><div><label for="amount">Montant en € (facultatif)</label><input id="amount" type="number" min="0" step="0.01" placeholder="0,00"></div></div>
+<label for="title">Nom de la facture</label><input id="title" placeholder="Ex. Facture pneus décembre">
+<p class="muted" style="font-size:13px;margin:8px 0 14px">La date du jour et le dossier seront renseignés automatiquement.</p>
 <label for="pdfFile">Fichier PDF</label><input id="pdfFile" type="file" accept="application/pdf,.pdf">
 <div class="actions"><button id="cancel" class="secondary">Annuler</button><button id="save">Enregistrer</button></div>
 <p id="uploadMsg" class="muted" style="font-size:13px"></p></div></div>
@@ -102,7 +101,7 @@ $('loginBtn').onclick=async()=>{ $('loginMsg').textContent='Ouverture de la conn
 $('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
 sb.auth.onAuthStateChange((_event,s)=>{if(s&&!session)showApp(s)});
 $('backBtn').onclick=()=>{$('folderPage').classList.add('hidden');$('home').classList.remove('hidden');currentFolder=null};
-function openModal(){ $('modal').classList.remove('hidden');$('uploadMsg').textContent='';$('pdfFile').value='';$('title').value='';$('provider').value='';$('amount').value='';$('date').value=new Date().toISOString().slice(0,10);$('category').value=currentFolder||'Autres'}
+function openModal(){ $('modal').classList.remove('hidden');$('uploadMsg').textContent='';$('pdfFile').value='';$('title').value='';$('category').value=currentFolder||'Autres'}
 function closeModal(){$('modal').classList.add('hidden')}
 $('addBtn').onclick=openModal;$('addInFolder').onclick=openModal;$('cancel').onclick=closeModal;
 $('category').innerHTML=CATEGORIES.map(c=>'<option>'+c+'</option>').join('');
@@ -118,13 +117,14 @@ $('save').onclick=async()=>{
   const body=new Blob(['--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(metadata)+'\r\n--'+boundary+'\r\nContent-Type: application/pdf\r\n\r\n',file,'\r\n--'+boundary+'--']);
   const response=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'multipart/related; boundary='+boundary},body});
   const drive=await response.json();if(!response.ok)throw new Error(drive.error?.message||'Erreur Google Drive');
-  const {error}=await sb.from('invoices').insert({user_id:session.user.id,title,provider:$('provider').value.trim()||null,category:$('category').value,invoice_date:$('date').value||null,amount:$('amount').value?Number($('amount').value):null,currency:'EUR',file_name:file.name,mime_type:'application/pdf',drive_file_id:drive.id,drive_web_view_link:drive.webViewLink||('https://drive.google.com/file/d/'+drive.id+'/view')});
+  const today=new Date();const invoiceDate=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  const {error}=await sb.from('invoices').insert({user_id:session.user.id,title,provider:null,category:currentFolder||'Autres',invoice_date:invoiceDate,amount:null,currency:'EUR',file_name:file.name,mime_type:'application/pdf',drive_file_id:drive.id,drive_web_view_link:drive.webViewLink||('https://drive.google.com/file/d/'+drive.id+'/view')});
   if(error)throw error;
   await loadInvoices();closeModal();if(currentFolder)openFolder(currentFolder);showStatus('Facture enregistrée dans Google Drive et ajoutée à ton dossier.');
  }catch(e){$('uploadMsg').textContent='Erreur : '+e.message}
  finally{$('save').disabled=false}
 };
-if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=5',{updateViaCache:'none'});await reg.update()}catch(e){}});}
+if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=6',{updateViaCache:'none'});await reg.update()}catch(e){}});}
 start();
 </script>
 </body></html>

@@ -68,8 +68,33 @@ function renderFolders(){
 }
 function openFolder(cat){currentFolder=cat;$('home').classList.add('hidden');$('folderPage').classList.remove('hidden');$('folderTitle').textContent=cat;
  const rows=invoices.filter(i=>i.category===cat).sort((a,b)=>(b.invoice_date||'').localeCompare(a.invoice_date||''));
- $('invoiceList').innerHTML=rows.length?rows.map(r=>'<div class="invoice"><div class="pdf">PDF</div><div class="invinfo"><strong>'+escapeHtml(r.title||r.file_name)+'</strong><small>'+escapeHtml(r.provider||r.file_name||'')+' · '+(r.invoice_date?new Date(r.invoice_date+'T12:00:00').toLocaleDateString('fr-FR'):'Date inconnue')+(r.amount!=null?' · '+Number(r.amount).toLocaleString('fr-FR',{style:'currency',currency:'EUR'}):'')+'</small></div><div class="invactions"><button data-open="'+r.id+'">Ouvrir</button></div></div>').join(''):'<div class="notice">Ce dossier est vide pour le moment.</div>';
+ $('invoiceList').innerHTML=rows.length?rows.map(r=>'<div class="invoice"><div class="pdf">PDF</div><div class="invinfo"><strong>'+escapeHtml(r.title||r.file_name)+'</strong><small>'+escapeHtml(r.provider||r.file_name||'')+' · '+(r.invoice_date?new Date(r.invoice_date+'T12:00:00').toLocaleDateString('fr-FR'):'Date inconnue')+(r.amount!=null?' · '+Number(r.amount).toLocaleString('fr-FR',{style:'currency',currency:'EUR'}):'')+'</small></div><div class="invactions"><button data-open="'+r.id+'">Ouvrir</button><button class="secondary" data-delete="'+r.id+'">🗑️ Supprimer</button></div></div>').join(''):'<div class="notice">Ce dossier est vide pour le moment.</div>';
  $('invoiceList').querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{const r=rows.find(x=>x.id===b.dataset.open);window.open(driveLink(r),'_blank','noopener')}));
+ $('invoiceList').querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>deleteInvoice(b.dataset.delete,b)));
+}
+async function deleteInvoice(id,button){
+ const row=invoices.find(r=>String(r.id)===String(id));
+ if(!row)return;
+ if(!confirm('Supprimer définitivement cette facture de Google Drive et de l’application ?'))return;
+ const token=session?.provider_token;
+ if(!token){showStatus('Reconnecte-toi avec Google pour supprimer le PDF.',true);return}
+ button.disabled=true;button.textContent='Suppression…';
+ try{
+  const response=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(row.drive_file_id),{method:'DELETE',headers:{Authorization:'Bearer '+token}});
+  if(!response.ok&&response.status!==404){
+   const detail=await response.json().catch(()=>({}));
+   throw new Error(detail.error?.message||'Google Drive n’a pas autorisé la suppression.');
+  }
+  const {error}=await sb.from('invoices').delete().eq('id',row.id).eq('user_id',session.user.id);
+  if(error)throw error;
+  invoices=invoices.filter(r=>String(r.id)!==String(id));
+  renderFolders();
+  openFolder(currentFolder);
+  showStatus('Facture supprimée de Google Drive et de l’application.');
+ }catch(e){
+  button.disabled=false;button.textContent='🗑️ Supprimer';
+  showStatus('Suppression impossible : '+e.message,true);
+ }
 }
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function checkDriveFile(row,token){
@@ -124,7 +149,7 @@ $('save').onclick=async()=>{
  }catch(e){$('uploadMsg').textContent='Erreur : '+e.message}
  finally{$('save').disabled=false}
 };
-if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=6',{updateViaCache:'none'});await reg.update()}catch(e){}});}
+if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=7',{updateViaCache:'none'});await reg.update()}catch(e){}});}
 start();
 </script>
 </body></html>

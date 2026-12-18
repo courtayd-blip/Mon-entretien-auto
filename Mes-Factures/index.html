@@ -54,7 +54,7 @@ footer{text-align:center;color:#71909b;font-size:12px;padding:30px}
 <script>
 const SUPABASE_URL='https://aacrwltzzibdastszjex.supabase.co';
 const SUPABASE_KEY='sb_publishable_sA2sX9j8QKAlnciRMekoug_JNkuR3Ib';
-const CATEGORIES=['Électricité','Gaz','Eau','Téléphone','Internet','Assurance','Banque','Impôts','Santé','Logement','Autres'];
+const CATEGORIES=['Téléphonie & informatique','TV & audio','Électroménager','Mobilier & maison','Bricolage & jardin','Auto & moto','Vêtements & accessoires','Loisirs & sport','Autres achats'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let session=null, invoices=[], currentFolder=null;
 const $=id=>document.getElementById(id);
@@ -62,7 +62,7 @@ function showStatus(message,error=false){$('status').textContent=message;$('stat
 function driveLink(row){return row.drive_web_view_link||('https://drive.google.com/file/d/'+encodeURIComponent(row.drive_file_id)+'/view')}
 function renderFolders(){
  const counts=Object.fromEntries(CATEGORIES.map(c=>[c,invoices.filter(i=>i.category===c).length]));
- const icons={'Électricité':'⚡','Gaz':'🔥','Eau':'💧','Téléphone':'📱','Internet':'🌐','Assurance':'🛡️','Banque':'🏦','Impôts':'🧾','Santé':'❤️','Logement':'🏠','Autres':'📂'};
+ const icons={'Téléphonie & informatique':'📱','TV & audio':'📺','Électroménager':'🧺','Mobilier & maison':'🛋️','Bricolage & jardin':'🔧','Auto & moto':'🚗','Vêtements & accessoires':'👕','Loisirs & sport':'🎮','Autres achats':'📦'};
  $('folders').innerHTML=CATEGORIES.map(c=>'<button class="folder" data-folder="'+c.replaceAll('"','&quot;')+'"><span class="symbol">'+icons[c]+'</span><strong>'+c+'</strong><small>'+counts[c]+' facture(s)</small></button>').join('');
  $('folders').querySelectorAll('[data-folder]').forEach(b=>b.addEventListener('click',()=>openFolder(b.dataset.folder)));
 }
@@ -117,6 +117,11 @@ async function loadInvoices(){
    if(!deleteError)rows=rows.filter(r=>r.id!==item.row.id);
   }
  }
+ const legacy=['Électricité','Gaz','Eau','Téléphone','Internet','Assurance','Banque','Impôts','Santé','Logement','Autres'];
+ for(const row of rows.filter(r=>legacy.includes(r.category))){
+  const {error:migrateError}=await sb.from('invoices').update({category:'Autres achats'}).eq('id',row.id).eq('user_id',session.user.id);
+  if(!migrateError)row.category='Autres achats';
+ }
  invoices=rows;
  renderFolders();
 }
@@ -149,7 +154,7 @@ $('save').onclick=async()=>{
  }catch(e){$('uploadMsg').textContent='Erreur : '+e.message}
  finally{$('save').disabled=false}
 };
-if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=7',{updateViaCache:'none'});await reg.update()}catch(e){}});}
+if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=8',{updateViaCache:'none'});await reg.update()}catch(e){}});}
 start();
 </script>
 </body></html>
